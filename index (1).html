@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>STUDYFLOW</title>
+<meta name="description" content="StudyFlow: notas de Bachillerato por trimestres, medias ponderadas, agenda, PAU, logros y cuentas personales.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f1f2ff;--c:#fff;--tx:#1b1e3a;--mu:#666c92;--a:#8b5cf6;--b:#6366f1;--ln:#e3e5fa;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+:root[data-d="1"]{--bg:#0d0f26;--c:#191c3f;--tx:#eef0ff;--mu:#9aa1cf;--ln:#2a2e5c}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:15px/1.45 "Segoe UI",system-ui,sans-serif;background:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--a) 30%,transparent),transparent),var(--bg);color:var(--tx);min-height:100vh}
+main{max-width:880px;margin:0 auto;padding:16px 14px 100px}
+h1{font-size:26px;margin:4px 0 12px;letter-spacing:-.5px}h2{font-size:17px;margin:20px 0 8px}
+.card{background:var(--c);border:1px solid var(--ln);border-radius:20px;padding:14px;box-shadow:0 8px 24px #4b3fb41a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.w{grid-column:span 2}
+.sc{color:#fff;border:0;cursor:pointer;position:relative;overflow:hidden;height:148px}.sc>div:not(.ic){width:100%}.sc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-right:34px;font-size:14px;min-height:38px}.sc .big{font-size:32px}.sc small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sc .ic{font-size:30px;position:absolute;right:12px;top:8px;opacity:.9}.sc.w{display:flex;align-items:center;gap:14px;min-height:96px}
+.big{font-size:38px;font-weight:800;line-height:1}.sc small{display:block;opacity:.92;margin-top:4px}
+.bar{height:6px;border-radius:9px;background:#ffffff40;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:#fff}
+.seg{display:flex;gap:4px;background:var(--c);border:1px solid var(--ln);border-radius:14px;padding:4px;margin:8px 0}
+.seg button{flex:1}
+button,select,input{font:inherit;color:var(--tx)}
+button{border:0;border-radius:11px;padding:9px 12px;background:transparent;cursor:pointer}
+button.on,.pri{background:linear-gradient(135deg,var(--a),var(--b));color:#fff}
+.pri{font-weight:600}.gh{background:var(--ln)}
+input,select{background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:8px;width:100%;min-width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 90px}
+.al{border-left:5px solid #f59e0b;background:color-mix(in srgb,#f59e0b 14%,var(--c));border-radius:14px;padding:10px 12px;margin:8px 0}
+.ok{color:#10b981}.ko{color:#ef4444}.mu{color:var(--mu);font-size:13px}
+.stats{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px}.stats .big{font-size:34px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--ln);text-align:center}td:first-child,th:first-child{text-align:left}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:color-mix(in srgb,var(--c) 90%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--ln);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mu)}nav b{font-size:21px}nav .on{color:#fff}
+.sw{display:inline-block;width:38px;height:38px;border-radius:50%;margin:3px;border:3px solid transparent}.sw.on{border-color:var(--tx)}
+textarea{width:100%;height:90px;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:10px}
+.toast{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#111d;color:#fff;padding:10px 18px;border-radius:99px;z-index:9;backdrop-filter:blur(8px);animation:pop .5s ease}
+@keyframes pop{0%{transform:translate(-50%,-30px) scale(.6);opacity:0}60%{transform:translate(-50%,0) scale(1.12)}100%{transform:translate(-50%,0) scale(1);opacity:1}}
+.badge{text-align:center;padding:10px 6px;border-radius:16px;background:var(--bg);border:1px solid var(--ln)}.badge b{font-size:28px;display:block}
+.badge.lk{filter:grayscale(1);opacity:.45}.badge:not(.lk){background:linear-gradient(135deg,color-mix(in srgb,var(--a) 22%,var(--c)),var(--c));animation:pop2 .6s ease}
+@keyframes pop2{0%{transform:scale(.7)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.av{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;flex:0 0 54px}
+body{overflow-x:hidden}
+.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(800px 520px at 12% 0,color-mix(in srgb,var(--a) 48%,transparent),transparent),radial-gradient(700px 520px at 100% 100%,color-mix(in srgb,var(--b) 48%,transparent),transparent),var(--bg)}
+.authc{width:100%;max-width:430px;background:color-mix(in srgb,var(--c) 92%,transparent);backdrop-filter:blur(16px);border:1px solid var(--ln);border-radius:28px;padding:24px 22px;box-shadow:0 24px 60px #3b2f9a33}
+.logo{font-size:27px;font-weight:800;text-align:center;letter-spacing:-.5px;background:linear-gradient(135deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.authc label{display:block;margin-top:10px}.authc input{margin-top:4px;padding:11px}
+.msg{border-radius:12px;padding:9px 12px;margin:10px 0;font-size:14px}.msg.e{background:#ef44441f;color:#ef4444}.msg.o{background:#10b9811f;color:#0f9d6e}
+.lnk{background:none;color:var(--a);padding:4px 2px;text-decoration:underline;font-size:14px}
+.spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--ln);border-top-color:var(--a);margin:14px auto;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+@media(min-width:900px){nav{top:0;right:auto;width:92px;flex-direction:column;justify-content:center;gap:10px;border-top:0;border-right:1px solid var(--ln)}main{margin-left:max(110px,calc(50% - 440px + 50px))}}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head><body><div id="app"></div>
+<script>
+const P={Lavender:['#8b5cf6','#6366f1'],Ocean:['#0ea5e9','#2563eb'],Crimson:['#ef4444','#be123c'],Emerald:['#10b981','#059669'],Sunset:['#f97316','#ec4899'],Arctic:['#67e8f9','#60a5fa']};
+const DS=['stats','prog','alerts','cards','events','tip','logros','rank'];
+const mk=(n,i,c,k)=>({id:Math.random()*1e9|0,n,i,c,k,mode:'det',rm:'cont',dir:{},rec:{},ev:[]});
+const CAT=[['Matemáticas aplicadas a las ciencias sociales','📊','#6366f1'],['Matemáticas aplicadas','🧮','#8b5cf6'],['Catalán','🗣️','#f59e0b'],['Castellano','📖','#ec4899'],['Inglés','🌍','#10b981'],['Historia','🏛️','#f97316'],['Física','⚛️','#0ea5e9'],['Filosofía','💭','#a855f7'],['Empresa','💼','#14b8a6'],['Economía','📈','#22c55e'],['MakerLab','🛠️','#ef4444'],['Tecnología','⚙️','#64748b'],['Dibujo Técnico','📐','#06b6d4'],['Educación Física','🏃','#84cc16']];
+const XCAT=[['Química','🧪','#f43f5e'],['Biología','🧬','#16a34a'],['Geografía','🗺️','#0ea5e9'],['Literatura universal','📚','#d946ef'],['Francés','🥖','#3b82f6'],['Latín','🏺','#a16207'],['Griego','🏛️','#0d9488'],['Historia del arte','🎨','#e11d48'],['Dibujo artístico','✏️','#f97316'],['TIC','💻','#0284c7'],['Psicología','🧠','#c026d3'],['Música','🎵','#db2777'],['Geología y ciencias ambientales','🌋','#65a30d'],['Cultura científica','🔭','#7c3aed'],['Religión','🕊️','#78716c']];
+/* === CONFIGURACIÓN PARA ALOJAR LA APP: pega aquí la URL y la clave PÚBLICA (anon) de tu proyecto Supabase === */
+const CFG={url:'https://ztxpxguyvjmzdktvvwms.supabase.co',key:'sb_publishable_6anTnzFTa1Uc4WYHYUxPVg_m4rsg7kp'}
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fd=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d)};
+const add=(s,n,u)=>{const d=fd(s);if(u==='m'){d.setDate(1);d.setMonth(d.getMonth()+n)}else d.setDate(d.getDate()+n*(u==='w'?7:1));return iso(d)};
+function defState(){let ui={};try{ui=JSON.parse(localStorage.getItem('sf_ui'))||{}}catch(e){}
+ return{lang:ui.lang||(/^ca/i.test(navigator.language||'')?'ca':'es'),d:ui.d!=null?ui.d:matchMedia('(prefers-color-scheme:dark)').matches,pal:P[ui.pal]?ui.pal:'Lavender',tri:1,v:'sum',sel:null,w:[25,35,40],defM:true,noMat:true,
+ subs:CAT.map(c=>mk(c[0],c[1],c[2],1)),ev:[],tg:[],pau:{b:'',f:'',a:'',pa:'0.2',c:'',pc:'0.1'}}}
+let S=defState();
+function fix(){S.cur=S.cur||{t:1,k:1};S.cw=S.cw||[50,50];S.seen=S.seen||[];S.sim=S.sim||{g:'',p:''};S.user=S.user||'';S.av=S.av||'m';S.pt=S.pt||'calc';
+ S.pau=Object.assign({via:'bach',yr:2027,cv:'',cc:'',un:'',gr:'',n1:'',n2:''},S.pau);if(!S.defM){const old=['matemáticas ii','lengua','inglés','historia','física','filosofía'],has=q=>q.ev.length||Object.values(q.dir).some(v=>v!=='')||Object.values(q.rec).some(v=>v!=='');
+ S.subs=S.subs.filter(q=>q.tr||!(old.includes(q.n.toLowerCase())&&!has(q)));
+ CAT.forEach(c=>{if(!S.subs.some(q=>q.n.toLowerCase()===c[0].toLowerCase()))S.subs.push(mk(c[0],c[1],c[2],1))});S.defM=true}
+ if(!S.noMat){S.subs=S.subs.filter(q=>!['matemáticas i','matemáticas ii'].includes(q.n.toLowerCase()));if(S.sel&&!S.subs.some(q=>q.id==S.sel))S.sel=null;S.noMat=true}
+ S.ext=Object.assign({gc:false},S.ext);delete S.ext.sb;delete S.sync;S.tr=!!S.tr;S.trw=S.trw||0;if(S.tr&&!S.subs.some(s=>s.tr)){const t=mk('Treball de recerca','📑','#14b8a6',2);t.tr=true;S.subs.push(t)}S.dash=S.dash||[];DS.forEach(k=>S.dash.includes(k)||S.dash.push(k));S.hide=S.hide||{};S.ad=S.ad||iso(new Date())}
+fix();
+let M='',AC=[],tm=null,quiet=false,booted=false,SB=null,U=null,booting=true,REV=0,busy=false,again=false,SY='',SE='',LS=0,lastSig='',REC=false;
+let AU={mode:'in',err:'',ok:'',busy:false,email:'',name:'',bad:'',unconf:false};
+const UIK=['v','sel','tri','av','ad','pt','cd','sim','trc'];
+const sig=()=>JSON.stringify(S,function(k,v){return this===S&&UIK.includes(k)?undefined:v});
+let X={};try{X=JSON.parse(localStorage.getItem('sfx'))||{}}catch(e){}
+const sx=()=>{try{localStorage.setItem('sfx',JSON.stringify(X))}catch(e){}};
+const rq=()=>{quiet=true;try{render()}finally{quiet=false}};
+/* Guardado: copia local separada por usuario + sincronización con Supabase (solo si los datos cambian) */
+const save=()=>{
+ try{localStorage.setItem('sf_ui',JSON.stringify({lang:S.lang,d:S.d,pal:S.pal}))}catch(e){}
+ if(!U||!booted||quiet)return;
+ if(sig()!==lastSig){S.ts=Date.now();lastSig=sig();SY='saving';clearTimeout(tm);tm=setTimeout(push,1200)}
+ try{localStorage.setItem('sfu_'+U.id,JSON.stringify(S))}catch(e){}};
+function adopt(d,rev,msg){const keep={};UIK.forEach(k=>keep[k]=S[k]);S=d;Object.assign(S,keep);fix();REV=rev;lastSig=sig();
+ try{localStorage.setItem('sfu_'+U.id,JSON.stringify(S))}catch(e){}SY='ok';LS=Date.now();rq();if(msg)toast(msg)}
+async function push(){if(!U||!booted)return;if(busy){again=true;return}busy=true;clearTimeout(tm);
+ try{const rev=S.ts||Date.now();S.ts=rev;const body={data:S,rev,updated_at:new Date().toISOString()};
+  const r=await SB.from('studyflow_data').update(body).eq('user_id',U.id).eq('rev',REV).select('rev');
+  if(r.error)throw r.error;
+  if(r.data.length)REV=rev;
+  else{const c=await SB.from('studyflow_data').select('rev,data').eq('user_id',U.id).maybeSingle();if(c.error)throw c.error;
+   if(!c.data){const i=await SB.from('studyflow_data').insert(Object.assign({user_id:U.id},body));if(i.error)throw i.error;REV=rev}
+   else if(c.data.rev>=rev)adopt(c.data.data,c.data.rev,x('Se han cargado datos más recientes de otro dispositivo','S’han carregat dades més recents d’un altre dispositiu'));
+   else{const u=await SB.from('studyflow_data').update(body).eq('user_id',U.id).eq('rev',c.data.rev).select('rev');if(u.error)throw u.error;if(u.data.length)REV=rev;else again=true}}
+  SY=again?'saving':'ok';LS=Date.now();SE=''}
+ catch(e){SY=navigator.onLine===false?'offline':'err';SE=aerr(e)}
+ busy=false;if(again){again=false;push()}else rq()}
+async function checkRemote(){if(!U||!booted||busy||SY==='saving')return;
+ try{const r=await SB.from('studyflow_data').select('rev').eq('user_id',U.id).maybeSingle();
+  if(r.data&&r.data.rev>REV){const f2=await SB.from('studyflow_data').select('data,rev').eq('user_id',U.id).single();
+   if(!f2.error&&f2.data.rev>REV&&!(S.ts>f2.data.rev))adopt(f2.data.data,f2.data.rev,x('Datos actualizados desde otro dispositivo','Dades actualitzades des d’un altre dispositiu'))}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkRemote();else if(SY==='saving'){clearTimeout(tm);push()}});
+setInterval(checkRemote,60000);
+window.addEventListener('online',()=>{if(U&&(SY==='offline'||SY==='err'))push()});
+/* ---- errores de autenticación traducidos ---- */
+const aerr=e=>{const m=String(e&&e.message||e||'');
+ const T=[[/invalid login/i,'Correo o contraseña incorrectos','Correu o contrasenya incorrectes'],
+ [/not confirmed/i,'Aún no has confirmado tu correo. Revisa tu bandeja de entrada (y el spam).','Encara no has confirmat el correu. Revisa la safata d’entrada (i el correu brossa).'],
+ [/already registered|already been registered/i,'Ese correo ya tiene una cuenta','Aquest correu ja té un compte'],
+ [/password should be|at least \d+ char|weak/i,'La contraseña es demasiado débil (mínimo 8 caracteres)','La contrasenya és massa dèbil (mínim 8 caràcters)'],
+ [/same password|different from the old/i,'La nueva contraseña debe ser distinta de la anterior','La nova contrasenya ha de ser diferent de l’anterior'],
+ [/rate limit|too many|security purposes/i,'Demasiados intentos. Espera unos minutos y vuelve a probar.','Massa intents. Espera uns minuts i torna-ho a provar.'],
+ [/expired|invalid.*(token|link)|otp/i,'El enlace ha caducado o ya se usó. Solicita uno nuevo.','L’enllaç ha caducat o ja s’ha fet servir. Sol·licita’n un de nou.'],
+ [/studyflow_data|schema cache|relation .* does not exist/i,'No se encuentra la tabla studyflow_data: ejecuta el SQL en Supabase.','No es troba la taula studyflow_data: executa l’SQL a Supabase.'],
+ [/fetch|network|Load failed/i,'Sin conexión con el servidor','Sense connexió amb el servidor']];
+ const t=T.find(a=>a[0].test(m));return t?x(t[1],t[2]):m};
+const EM=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function aset(m,e,o){AU.mode=m||AU.mode;AU.err=e||'';AU.ok=o||'';AU.busy=false;AU.unconf=false;render()}
+const redir=()=>location.origin+location.pathname;
+async function doIn(ev){ev.preventDefault();const em=$('ae').value.trim(),pw=$('ap').value;AU.email=em;
+ if(!EM.test(em))return aset('in',x('Escribe un correo válido','Escriu un correu vàlid'));
+ if(!pw)return aset('in',x('Escribe tu contraseña','Escriu la teva contrasenya'));
+ AU.busy=true;AU.err='';AU.ok='';render();
+ const r=await SB.auth.signInWithPassword({email:em,password:pw});
+ if(r.error){AU.busy=false;AU.err=aerr(r.error);AU.unconf=/not confirmed/i.test(r.error.message);render()}}
+async function doUp(ev){ev.preventDefault();const nm=$('an').value.trim(),em=$('ae').value.trim(),pw=$('ap').value,p2=$('ap2').value;AU.email=em;AU.name=nm;
+ if(nm.length<2||nm.length>30)return aset('up',x('El nombre debe tener entre 2 y 30 caracteres','El nom ha de tenir entre 2 i 30 caràcters'));
+ if(!EM.test(em))return aset('up',x('Escribe un correo válido','Escriu un correu vàlid'));
+ if(pw.length<8)return aset('up',x('La contraseña debe tener al menos 8 caracteres','La contrasenya ha de tenir almenys 8 caràcters'));
+ if(pw!==p2)return aset('up',x('Las contraseñas no coinciden','Les contrasenyes no coincideixen'));
+ AU.busy=true;AU.err='';render();
+ const r=await SB.auth.signUp({email:em,password:pw,options:{data:{username:nm},emailRedirectTo:redir()}});
+ if(r.error)return aset('up',aerr(r.error));
+ if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0)return aset('up',x('Ese correo ya tiene una cuenta. Inicia sesión o recupera la contraseña.','Aquest correu ja té un compte. Inicia sessió o recupera la contrasenya.'));
+ if(r.data.session)return;
+ aset('in','',x('Cuenta creada. Te hemos enviado un correo: pulsa el enlace para confirmarla y después inicia sesión.','Compte creat. T’hem enviat un correu: prem l’enllaç per confirmar-lo i després inicia sessió.'))}
+async function doRec(ev){ev.preventDefault();const em=$('ae').value.trim();AU.email=em;
+ if(!EM.test(em))return aset('rec',x('Escribe un correo válido','Escriu un correu vàlid'));
+ AU.busy=true;render();const r=await SB.auth.resetPasswordForEmail(em,{redirectTo:redir()});
+ if(r.error)return aset('rec',aerr(r.error));
+ aset('in','',x('Si ese correo tiene cuenta, recibirás un enlace para cambiar la contraseña.','Si aquest correu té compte, rebràs un enllaç per canviar la contrasenya.'))}
+async function doNew(ev){ev.preventDefault();const pw=$('ap').value,p2=$('ap2').value;
+ if(pw.length<8)return aset('new',x('La contraseña debe tener al menos 8 caracteres','La contrasenya ha de tenir almenys 8 caràcters'));
+ if(pw!==p2)return aset('new',x('Las contraseñas no coinciden','Les contrasenyes no coincideixen'));
+ AU.busy=true;render();const r=await SB.auth.updateUser({password:pw});
+ if(r.error)return aset('new',aerr(r.error));
+ REC=false;AU.mode='in';AU.busy=false;startUser(r.data.user)}
+async function doResend(){const r=await SB.auth.resend({type:'signup',email:AU.email,options:{emailRedirectTo:redir()}});
+ if(r.error)return aset('in',aerr(r.error));aset('in','',x('Te hemos reenviado el correo de confirmación.','T’hem reenviat el correu de confirmació.'))}
+async function logout(){
+ if(SY==='saving'||busy){clearTimeout(tm);await push()}
+ if(SY==='err'&&!confirm(x('No se han podido guardar los últimos cambios en la nube (siguen guardados en este dispositivo). ¿Cerrar sesión igualmente?','No s’han pogut desar els últims canvis al núvol (continuen desats en aquest dispositiu). Tancar sessió igualment?')))return;
+ X.gcTok='';sx();U=null;booted=false;try{await SB.auth.signOut()}catch(e){}
+ S=defState();fix();AU={mode:'in',err:'',ok:'',busy:false,email:'',name:'',bad:'',unconf:false};render()}
+async function startUser(user){
+ U=user;booting=true;booted=false;render();
+ try{
+  let L=null;try{L=JSON.parse(localStorage.getItem('sfu_'+U.id))}catch(e){}
+  const r=await SB.from('studyflow_data').select('data,rev').eq('user_id',U.id).maybeSingle();
+  if(r.error)throw r.error;
+  const row=r.data,nm=(U.user_metadata&&U.user_metadata.username)||'';let st,p0=false;
+  if(row&&L){if((L.ts||0)>row.rev){st=L;p0=true}else st=row.data;REV=row.rev}
+  else if(row){st=row.data;REV=row.rev}
+  else if(L){st=L;p0=true;REV=0}
+  else{st=defState();st.user=nm;REV=0;p0=true;
+   const old=localStorage.getItem('sf');
+   if(old&&!localStorage.getItem('sfm_'+U.id)&&!localStorage.getItem('sfm_done')){try{localStorage.setItem('sfm_'+U.id,'1')}catch(e){}
+    try{const o=JSON.parse(old);if(o&&o.subs&&confirm(x('Hemos encontrado un expediente guardado en este dispositivo (versión anterior de STUDYFLOW). ¿Quieres importarlo a esta cuenta nueva?','Hem trobat un expedient desat en aquest dispositiu (versió anterior d’STUDYFLOW). Vols importar-lo a aquest compte nou?'))){st=o;st.user=st.user||nm;try{localStorage.setItem('sfm_done','1')}catch(e){}}}catch(e){}}}
+  S=st;fix();if(!S.user)S.user=nm;if(!S.ts)S.ts=Date.now();
+  lastSig=sig();booted=true;booting=false;SY=p0?'saving':'ok';LS=Date.now();render();if(p0)push();
+ }catch(e){booting=false;U=null;booted=false;AU.mode='in';AU.err=aerr(e);try{await SB.auth.signOut()}catch(_){}render()}}
+function initAuth(){
+ const hq=new URLSearchParams(location.hash.replace(/^#/,''));REC=hq.get('type')==='recovery';
+ const he=hq.get('error_description');if(he)AU.err=aerr({message:he.replace(/\+/g,' ')});
+ let bad='';
+ if(!CFG.url||!CFG.key)bad='cfg';else if(!window.supabase)bad='lib';
+ else{try{const pl=JSON.parse(atob(CFG.key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(pl.role==='service_role')bad='secret'}catch(e){}if(/^sb_secret_/.test(CFG.key))bad='secret'}
+ if(bad){AU.bad=bad;booting=false;render();return}
+ SB=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ SB.auth.onAuthStateChange((ev,ses)=>{
+  if(ev==='INITIAL_SESSION'){if(ses&&!REC)setTimeout(()=>startUser(ses.user),0);else{booting=false;if(REC&&ses)AU.mode='new';render()}return}
+  if(ev==='PASSWORD_RECOVERY'||(ev==='SIGNED_IN'&&REC)){REC=true;AU.mode='new';booting=false;render();return}
+  if(ev==='SIGNED_IN'&&ses&&!REC){if(!U||U.id!==ses.user.id)setTimeout(()=>startUser(ses.user),0);return}
+  if(ev==='SIGNED_OUT'){if(U){U=null;booted=false;S=defState();fix()}booting=false;render()}})}
+function authView(){
+ const btn=(l,on,w)=>`<button class=gh style="flex:0 0 auto;padding:6px 10px;${w?'font-weight:700':''}" onclick="${on}">${l}</button>`;
+ const top=`<div class=row style="justify-content:flex-end;gap:6px;flex-wrap:nowrap;margin-bottom:6px">${btn('ES',"S.lang='es';render()",S.lang==='es')}${btn('CA',"S.lang='ca';render()",S.lang==='ca')}${btn(S.d?'☀️':'🌙','S.d=!S.d;render()')}</div><div class=logo>🎓 STUDYFLOW</div><div class=mu style="text-align:center;margin:2px 0 12px">${x('Tus estudios de Bachillerato y la PAU, en un solo sitio','Els teus estudis de Batxillerat i la PAU, en un sol lloc')}</div>`;
+ const msg=(AU.err?`<div class="msg e">${esc(AU.err)}</div>`:'')+(AU.ok?`<div class="msg o">${esc(AU.ok)}</div>`:'');
+ const dis=AU.busy?'disabled':'';
+ const lab=(id,l,t,v,ac)=>`<label><span class=mu>${l}</span><input id=${id} type=${t} value="${esc(v||'')}" autocomplete="${ac}" required></label>`;
+ const sub=l=>`<button class=pri style="width:100%;margin-top:16px;padding:12px" ${dis}>${AU.busy?'…':l}</button>`;
+ let body='';
+ if(AU.bad){const m={cfg:['Falta configurar Supabase: abre index.html y pega la URL y la clave pública en la línea CFG.','Falta configurar Supabase: obre index.html i enganxa la URL i la clau pública a la línia CFG.'],lib:['No se pudo cargar la librería de Supabase. Revisa tu conexión y recarga.','No s’ha pogut carregar la llibreria de Supabase. Revisa la connexió i recarrega.'],secret:['⛔ Has pegado una clave secreta (service_role). Usa solo la clave pública (anon/publishable).','⛔ Has enganxat una clau secreta (service_role). Fes servir només la clau pública (anon/publishable).']}[AU.bad];body=`<div class="msg e">${x(m[0],m[1])}</div>`}
+ else if(booting)body=`<div style="text-align:center"><div class=spin></div>${x('Cargando tu expediente…','Carregant el teu expedient…')}</div>`;
+ else{
+  const tabs=AU.mode==='in'||AU.mode==='up'?`<div class=seg><button class="${AU.mode==='in'?'on':''}" onclick="aset('in')">${x('Iniciar sesión','Iniciar sessió')}</button><button class="${AU.mode==='up'?'on':''}" onclick="aset('up')">${x('Crear cuenta','Crear compte')}</button></div>`:'';
+  if(AU.mode==='in')body=`${tabs}${msg}<form onsubmit="doIn(event)">${lab('ae',x('Correo electrónico','Correu electrònic'),'email',AU.email,'email')}${lab('ap',x('Contraseña','Contrasenya'),'password','','current-password')}${sub(x('Entrar','Entrar'))}</form><div class=row style="justify-content:space-between;margin-top:8px"><button class=lnk style="flex:0 0 auto" onclick="aset('rec')">${x('¿Has olvidado la contraseña?','Has oblidat la contrasenya?')}</button><button class=lnk style="flex:0 0 auto" onclick="aset('up')">${x('Crear cuenta','Crear compte')}</button></div>${AU.unconf?`<button class=lnk onclick="doResend()">${x('Reenviar correo de confirmación','Reenviar correu de confirmació')}</button>`:''}`;
+  else if(AU.mode==='up')body=`${tabs}${msg}<form onsubmit="doUp(event)">${lab('an',x('Nombre de usuario','Nom d’usuari'),'text',AU.name,'nickname')}${lab('ae',x('Correo electrónico','Correu electrònic'),'email',AU.email,'email')}${lab('ap',x('Contraseña (mín. 8 caracteres)','Contrasenya (mín. 8 caràcters)'),'password','','new-password')}${lab('ap2',x('Repetir contraseña','Repetir contrasenya'),'password','','new-password')}${sub(x('Crear cuenta','Crear compte'))}</form><div class=mu style="margin-top:10px;text-align:center">${x('Recibirás un correo para confirmar tu cuenta.','Rebràs un correu per confirmar el teu compte.')}</div>`;
+  else if(AU.mode==='rec')body=`<b>${x('Recuperar contraseña','Recuperar contrasenya')}</b><div class=mu>${x('Te enviaremos un enlace para elegir una nueva contraseña.','T’enviarem un enllaç per triar una nova contrasenya.')}</div>${msg}<form onsubmit="doRec(event)">${lab('ae',x('Correo electrónico','Correu electrònic'),'email',AU.email,'email')}${sub(x('Enviar enlace','Enviar enllaç'))}</form><button class=lnk onclick="aset('in')">← ${x('Volver','Tornar')}</button>`;
+  else body=`<b>${x('Elige tu nueva contraseña','Tria la teva nova contrasenya')}</b>${msg}<form onsubmit="doNew(event)">${lab('ap',x('Nueva contraseña (mín. 8 caracteres)','Nova contrasenya (mín. 8 caràcters)'),'password','','new-password')}${lab('ap2',x('Repetir contraseña','Repetir contrasenya'),'password','','new-password')}${sub(x('Guardar contraseña','Desar contrasenya'))}</form>`}
+ return `<div class=auth><div class=authc>${top}${body}</div></div>`}
+const $=i=>document.getElementById(i),gs=i=>S.subs.find(s=>s.id==i);
+const x=(a,b)=>S.lang==='ca'?b:a;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{if(v===''||v==null)return null;const n=+String(v).replace(',','.');return isNaN(n)?null:n};
+const f=(v,d=2)=>v==null?'—':v.toFixed(d).replace('.',',');
+const toast=m=>{M=m;render()};
+const TL=()=>S.lang==='ca'?['1r','2n','3r']:['1.º','2.º','3.º'];
+const avg=a=>a.length?a.reduce((p,q)=>p+q,0)/a.length:null;
+const shown=v=>v>=5?Math.round(v):Math.floor(v);
+
+/* ---------- CÁLCULOS (cada nota cuenta según su peso) ---------- */
+function raw(s,t){
+ if(s.mode==='dir'){const v=num(s.dir[t]);return v==null?null:{v,norm:v,prov:false,sp:100}}
+ const e=s.ev.filter(q=>q.t==t&&num(q.g)!=null);if(!e.length)return null;
+ const sp=e.reduce((a,q)=>a+ +q.p,0);if(!sp)return null;
+ const tot=e.reduce((a,q)=>a+q.g*q.p,0);
+ return{v:tot/Math.max(sp,100),norm:tot/sp,prov:sp<99.99,sp}}
+function eff(s,t){
+ const r=raw(s,t);if(!r)return null;let v=r.v,st='';
+ if(!r.prov&&r.v<5){
+  if(s.rm==='exam'){const e=num(s.rec[t]);if(e!=null){v=e;st='exam'}}
+  else{for(let u=t+1;u<=3;u++){const q=raw(s,u);if(q&&q.v>=5&&!q.prov){v=4.5;st='cont';break}}}}
+ return{v,prov:r.prov,st,raw:r.v,sp:r.sp,norm:r.prov?r.norm:v}}
+function fin(s){let a=0,n=0,pv=false,nw=0;
+ for(let t=1;t<=3;t++){const e=eff(s,t);if(e){a+=e.v*S.w[t-1]/100;nw+=S.w[t-1]*Math.min(e.sp,100)/100;n++;if(e.prov)pv=true}}
+ return n?{v:a,prov:n<3||pv,norm:a*100/nw}:null}
+function crs(k){const L=S.subs.filter(s=>s.k==k&&!s.tr);if(!L.length)return null;const a=L.map(fin);return{v:avg(a.map(q=>q?q.v:0)),prov:a.some(q=>!q||q.prov)}}
+function trc(){const t=S.subs.find(s=>s.tr);if(!t)return null;const r=fin(t);return{v:r?r.v:0,prov:!r||r.prov}}
+function bach(){const Q=[[crs(1),S.cw[0]],[crs(2),S.cw[1]]];if(S.tr)Q.push([trc(),S.trw]);if(Q.every(q=>!q[0]))return null;let a=0,pv=false;Q.forEach(q=>{if(q[0]){a+=q[0].v*q[1]/100;if(q[0].prov)pv=true}else pv=true});return{v:a,prov:pv}}
+const bad=r=>r.prov?r.norm<5:r.v<5;
+const warn=(s,t)=>s.rm==='exam'
+ ?x(`Examen trimestral: la nota que saques en la recuperación será la nota final de ${s.n} en este trimestre.`,`Examen trimestral: la nota que treguis a la recuperació serà la nota final de ${s.n} d’aquest trimestre.`)
+ :x(`Evaluación continua: si apruebas un trimestre posterior, ${s.n} quedará automáticamente en 4,50.`,`Avaluació contínua: si aproves un trimestre posterior, ${s.n} quedarà automàticament en 4,50.`);
+
+/* ---------- LOGROS / XP ---------- */
+function ach(){
+ const ev=[];let streak=false,rec=false;
+ S.subs.forEach(s=>{let c=0;if(s.mode==='det')s.ev.forEach(q=>{const g=num(q.g);if(g==null)return;ev.push(g);c=g>=5?c+1:0;if(c>=5)streak=true});
+  else[1,2,3].forEach(t=>{const v=num(s.dir[t]);if(v!=null)ev.push(v)});
+  [1,2,3].forEach(t=>{const r=raw(s,t);if(r&&!r.prov&&r.v<5){if(num(s.rec[t])>=5)rec=true;for(let u=t+1;u<=3;u++){const q=raw(s,u);if(q&&!q.prov&&q.v>=5)rec=true}}})});
+ const at=t=>avg(S.subs.map(s=>eff(s,t)).filter(Boolean).map(e=>e.norm));
+ const imp=[2,3].some(t=>{const a=at(t),b=at(t-1);return a!=null&&b!=null&&a>b});
+ const SB=S.subs.filter(s=>s.k==S.cur.k),cu=SB.map(s=>eff(s,S.cur.t)),all=SB.length&&cu.every(e=>e&&!e.prov&&e.v>=5);
+ const hi=S.subs.some(s=>[1,2,3].some(t=>{const e=eff(s,t);return e&&!e.prov&&e.v>=9}));
+ const A=[
+  {id:'first',i:'🌱',n:['Primera nota','Primera nota'],d:['Registra tu primera nota','Registra la teva primera nota'],ok:ev.length>=1},
+  {id:'ten',i:'💯',n:['Primer 10','Primer 10'],d:['Saca un 10 en una evaluación','Treu un 10 en una avaluació'],ok:ev.some(v=>v>=10)},
+  {id:'five',i:'🔥',n:['Cinco seguidos','Cinc seguits'],d:['Aprueba 5 evaluaciones seguidas en una asignatura','Aprova 5 avaluacions seguides en una assignatura'],ok:streak},
+  {id:'imp',i:'📈',n:['Mejorando','Millorant'],d:['Sube tu media respecto al trimestre anterior','Puja la teva mitjana respecte al trimestre anterior'],ok:imp},
+  {id:'rec',i:'🛟',n:['Recuperada','Recuperada'],d:['Recupera una asignatura suspendida','Recupera una assignatura suspesa'],ok:rec},
+  {id:'all',i:'🏆',n:['Todo aprobado','Tot aprovat'],d:['Aprueba todas las asignaturas del trimestre actual','Aprova totes les assignatures del trimestre actual'],ok:!!all},
+  {id:'top',i:'⭐',n:['Sobresaliente','Excel·lent'],d:['Consigue un 9 o más en un trimestre','Aconsegueix un 9 o més en un trimestre'],ok:hi},
+  {id:'many',i:'🗂️',n:['Constante','Constant'],d:['Registra 10 notas','Registra 10 notes'],ok:ev.length>=10}];
+ const xp=ev.length*10+ev.filter(v=>v>=5).length*10+ev.filter(v=>v>=9).length*20+A.filter(a=>a.ok).length*50;
+ const ch=[[['Registra 15 notas','Registra 15 notes'],ev.length,15],[['Aprueba 10 evaluaciones','Aprova 10 avaluacions'],ev.filter(v=>v>=5).length,10],[['Consigue 3 notas de 9 o más','Aconsegueix 3 notes de 9 o més'],ev.filter(v=>v>=9).length,3]];
+ return{A,xp,ch,n:ev.length}}
+
+/* ---------- VISTAS ---------- */
+const triTabs=()=>'<div class=seg>'+[1,2,3].map(t=>`<button class="${S.tri==t?'on':''}" onclick="S.tri=${t};render()">${TL()[t-1]} ${x('trimestre','trimestre')}</button>`).join('')+'</div>';
+function lgMini(){const l=S.seen.slice(-3).reverse().map(id=>AC.A.find(a=>a.id===id)).filter(Boolean);
+ return `<h2>🏅 ${x('Logros recientes','Assoliments recents')}</h2><div class=card>${l.length?l.map(a=>`<div>${a.i} <b>${a.n[S.lang==='ca'?1:0]}</b> <span class=mu>${a.d[S.lang==='ca'?1:0]}</span></div>`).join(''):`<span class=mu>${x('Aún no has desbloqueado ninguno.','Encara no n’has desbloquejat cap.')}</span>`}<div class=mu style="margin-top:6px">⚡ ${AC.xp} XP · ${x('nivel','nivell')} ${Math.floor(AC.xp/100)+1}</div></div>`}
+function vSum(){
+ const t=S.cur.t,SB=S.subs.filter(s=>s.k==S.cur.k||s.tr),rows=SB.map(s=>({s,e:eff(s,t),r:raw(s,t)})),g=rows.filter(q=>q.e),RN=rows.filter(q=>!q.s.tr),gN=RN.filter(q=>q.e);
+ const a=gN.length?avg(RN.map(q=>q.e?q.e.v:0)):null,ok=gN.filter(q=>q.e.v>=5).length,ko=gN.filter(q=>q.e.prov?q.e.v+(100-q.e.sp)/10<5:q.e.v<5).length;
+ const low=rows.filter(q=>q.r&&bad(q.r));
+ const up=S.ev.filter(e=>!e.done&&e.d>=iso(new Date())).sort((p,q)=>p.d<q.d?-1:1).slice(0,3);
+ const rk=gN.map(q=>({s:q.s,e:{norm:q.e.v}})).sort((p,q)=>q.e.norm-p.e.norm);
+ let tip=x('Añade tus notas para recibir consejos.','Afegeix les teves notes per rebre consells.');
+ if(gN.length){const rn=[...gN].sort((p,q)=>q.e.norm-p.e.norm),w=rn[rn.length-1];tip=w.e.norm<5?x(`Prioridad: ${w.s.n} (${f(w.e.norm)} sobre lo evaluado). Dedícale más horas esta semana.`,`Prioritat: ${w.s.n} (${f(w.e.norm)} sobre l’avaluat). Dedica-li més hores aquesta setmana.`):x(`Vas bien. Tu asignatura más baja es ${w.s.n} (${f(w.e.norm)}): mantén el ritmo.`,`Vas bé. La teva assignatura més baixa és ${w.s.n} (${f(w.e.norm)}): mantén el ritme.`)}
+ const sec={
+ stats:`<div class=stats><div class="card" style="background:linear-gradient(135deg,var(--a),var(--b));color:#fff;border:0"><small>${x('Media del trimestre','Mitjana del trimestre')}</small><div class=big>${f(a)}</div><small>${gN.length<RN.length||gN.some(q=>q.e.prov)?x('provisional: lo que no tiene nota cuenta como 0','provisional: el que no té nota compta com 0'):gN.length?x('definitiva','definitiva'):''}</small></div>
+ <div class=card><div class="big ok">${ok}</div><small class=mu>${x('Aprobadas','Aprovades')}</small></div><div class=card><div class="big ko">${ko}</div><small class=mu>${x('Suspendidas','Suspeses')}</small></div></div>`,
+ prog:`<div class="card" style="margin-top:10px"><small class=mu>${x('Progreso académico','Progrés acadèmic')}: ${gN.length}/${RN.length} ${x('asignaturas con nota','assignatures amb nota')}</small><div class=bar style="background:var(--ln)"><i style="width:${gN.length/(RN.length||1)*100}%;background:linear-gradient(90deg,var(--a),var(--b))"></i></div></div>`,
+ alerts:low.map(q=>`<div class=al>⚠️ <b>${x('Atención','Atenció')}: ${esc(q.s.n)}</b> ${q.r.prov?'('+x('provisional, sobre lo evaluado','provisional, sobre l’avaluat')+') '+f(q.r.norm):f(q.r.v)}<br><span class=mu>${warn(q.s,t)}</span></div>`).join(''),
+ cards:`<h2>${x('Asignaturas','Assignatures')}</h2>${SB.length?'':`<div class=al>${x('No hay asignaturas en este curso. Añádelas en Notas › Mis asignaturas.','No hi ha assignatures en aquest curs. Afegeix-les a Notes › Les meves assignatures.')}</div>`}<div class=grid>${rows.map(({s,e})=>{const w=/ingl|angl|english/i.test(s.n);
+  const st=!e?x('Sin notas','Sense notes'):e.st==='cont'?x('4,50 · continua','4,50 · contínua'):e.st==='exam'?x('Recuperada por examen','Recuperada per examen'):e.prov?x(`Llevas ${f(e.v,1)} · ${f(e.norm,1)} sobre el ${Math.round(e.sp)}%`,`Portes ${f(e.v,1)} · ${f(e.norm,1)} sobre el ${Math.round(e.sp)}%`):e.v>=5?x('Aprobada','Aprovada'):x('Suspendida','Suspesa');
+  return `<div class="card sc" style="background:linear-gradient(135deg,${w?'#10b981,#047857':s.c+','+s.c+'99'})" onclick="go(${s.id})"><div class=ic>${s.i}</div><div><b>${esc(s.n)}</b><div class=big>${e?(e.prov?f(e.v,1):shown(e.v)):'–'}</div><small>${st}</small></div></div>`}).join('')}</div>`,
+ events:`<h2>${x('Próximos eventos','Propers esdeveniments')}</h2><div class=card>${up.length?up.map(e=>`<div>📅 ${e.d} · ${esc(e.n)}</div>`).join(''):`<span class=mu>${x('Nada pendiente. Añade eventos en Agenda.','Res pendent. Afegeix esdeveniments a Agenda.')}</span>`}</div>`,
+ tip:`<h2>🎓 ${x('Consejo del Profesor IA','Consell del Professor IA')}</h2><div class=card>${tip}<div class=mu style="margin-top:6px">${x('Reglas basadas en tus datos, sin conexión a un modelo de IA.','Regles basades en les teves dades, sense connexió a un model d’IA.')}</div></div>`,
+ logros:lgMini(),rank:rank(rk)};
+ return `<h1>${S.user?x('Hola, ','Hola, ')+esc(S.user)+' 👋':'STUDYFLOW'}</h1><div class=row style="margin:-6px 0 8px;justify-content:space-between"><b>${S.cur.k}.º Bach. · ${TL()[t-1]} ${x('trimestre','trimestre')}</b><button class=gh style="flex:0 0 auto" onclick="S.v='prof';render()">⚙️ ${x('Cambiar','Canviar')}</button></div>
+ <div class=mu style="margin-bottom:6px">${x('Cada nota cuenta según su porcentaje: una nota de 8 en un 25% suma 2,00 hasta que evalúes el resto.','Cada nota compta segons el seu percentatge: un 8 en un 25% suma 2,00 fins que avaluïs la resta.')}</div>`+S.dash.filter(k=>!S.hide[k]).map(k=>sec[k]).join('')}
+function rank(rk){if(!rk.length)return'';
+ const pd=[rk[1],rk[0],rk[2]],hh=[78,104,60],md=['🥈','🥇','🥉'],wr=rk.length>3?rk.slice(Math.max(3,rk.length-3)).reverse():[];
+ return `<h2>🏆 ${x('Ranking de materias','Rànquing de matèries')}</h2><div class=card><b>${x('Las mejores','Les millors')}</b> <span class=mu>(${x('lo que llevas en cada materia este trimestre','el que portes a cada matèria aquest trimestre')})</span><div style="display:flex;align-items:flex-end;gap:8px;margin-top:10px">${pd.map((q,i)=>q?`<div style="flex:1;text-align:center"><div style="font-size:26px">${md[i]}</div><div class=mu>${esc(q.s.n)}</div><div style="height:${hh[i]}px;border-radius:14px 14px 4px 4px;background:linear-gradient(180deg,${q.s.c},${q.s.c}55);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:800">${f(q.e.norm,1)}</div></div>`:'<div style="flex:1"></div>').join('')}</div>
+ ${wr.length?`<b style="display:block;margin-top:18px">${x('Las peores','Les pitjors')}</b>${wr.map(q=>`<div style="margin-top:8px"><div style="display:flex;justify-content:space-between"><span>${q.s.i} ${esc(q.s.n)}</span><b class="${q.e.norm<5?'ko':''}">${f(q.e.norm)}</b></div><div class=bar style="background:var(--ln)"><i style="width:${q.e.norm*10}%;background:linear-gradient(90deg,#f97316,#ef4444)"></i></div></div>`).join('')}`:`<div class=mu style="margin-top:12px">${x('Con más de 3 asignaturas con nota verás también las peores.','Amb més de 3 assignatures amb nota veuràs també les pitjors.')}</div>`}</div>`}
+
+function vNotes(){
+ if(S.sel&&gs(S.sel))return vSub(gs(S.sel));
+ const c=k=>crs(k),B=bach(),pv=r=>r&&r.prov?'*':'',miss=[...CAT,...XCAT].filter(c=>!S.subs.some(q=>q.n.toLowerCase()===c[0].toLowerCase()));
+ return `<h1>${x('Notas y expediente','Notes i expedient')}</h1>
+ <div class=card><table><tr><th>${x('Asignatura','Assignatura')}</th>${TL().map(t=>`<th>${t}</th>`).join('')}<th>${x('Final','Final')}</th></tr>
+ ${S.subs.map(s=>{const r=fin(s);return `<tr onclick="go(${s.id})" style="cursor:pointer"><td>${s.i} ${esc(s.n)} ${s.tr?'':'<span class=mu>'+s.k+'º</span>'}</td>${[1,2,3].map(t=>{const e=eff(s,t);return `<td class="${e&&!e.prov&&e.v<5?'ko':''}">${e?f(e.v):'—'}${pv(e)}</td>`}).join('')}<td><b>${r?f(r.v)+pv(r):'—'}</b></td></tr>`}).join('')}
+ <tr><td>${x('Media 1.º Bach.','Mitjana 1r Batx.')} (${S.cw[0]}%)</td><td colspan=3></td><td><b>${f(c(1)&&c(1).v)}${pv(c(1))}</b></td></tr><tr><td>${x('Media 2.º Bach.','Mitjana 2n Batx.')} (${S.cw[1]}%)</td><td colspan=3></td><td><b>${f(c(2)&&c(2).v)}${pv(c(2))}</b></td></tr>${S.tr?`<tr><td>${x('Treball de recerca','Treball de recerca')} (${S.trw}%)</td><td colspan=3></td><td><b>${f(trc().v)}${pv(trc())}</b></td></tr>`:''}<tr><td><b>${x('Media Bachillerato','Mitjana Batxillerat')}</b></td><td colspan=3></td><td><b>${f(B&&B.v)}${pv(B)}</b></td></tr></table>
+ <div class=mu style="margin-top:6px">* ${x('Provisional: aún faltan evaluaciones o trimestres; lo evaluado cuenta por su peso y las asignaturas sin notas cuentan como 0.','Provisional: encara falten avaluacions o trimestres; l’avaluat compta pel seu pes i les assignatures sense notes compten com 0.')} ${x('Pesos trimestres','Pesos trimestres')}: ${S.w.join('% / ')}%</div></div>
+ <h2>${x('Mis asignaturas','Les meves assignatures')}</h2><div class="card row"><input id=sn placeholder="${x('Nombre','Nom')}" style="flex:3 1 140px"><input id=si placeholder="📘" maxlength=4 style="flex:0 1 60px"><input id=sc type=color value="#6366f1" style="flex:0 1 54px;padding:2px"><select id=sk><option value=1>1.º</option><option value=2>2.º</option></select><button class=pri onclick="addSub()">＋ ${x('Añadir','Afegir')}</button></div>
+ ${miss.length?`<div class=mu style="margin:10px 0 4px">${x('Asignaturas sugeridas: toca para añadirlas al curso elegido arriba','Assignatures suggerides: toca per afegir-les al curs triat a dalt')}</div><div class=row style="gap:6px">${miss.map(c=>`<button class=gh style="flex:0 0 auto;font-size:13px" onclick="addCat('${c[0]}')">${c[1]} ${c[0]}</button>`).join('')}</div>`:''}
+ ${S.subs.map((s,i)=>s.tr?`<div class="card row" style="margin-top:8px;flex-wrap:nowrap"><span style="flex:0 0 36px;font-size:22px">${s.i}</span><b style="flex:3 1 130px">Treball de recerca 🔒</b><button class=pri style="flex:0 0 auto" onclick="go(${s.id})">✏️ ${x('Abrir notas','Obrir notes')}</button><input type=color value="${s.c}" style="flex:0 1 54px;padding:2px" onchange="gs(${s.id}).c=this.value;render()"></div>`:`<div class="card row" style="margin-top:8px"><input value="${esc(s.i)}" maxlength=4 style="flex:0 1 56px" onchange="gs(${s.id}).i=this.value;render()"><input value="${esc(s.n)}" style="flex:3 1 130px" onchange="gs(${s.id}).n=this.value.trim()||gs(${s.id}).n;render()"><input type=color value="${s.c}" style="flex:0 1 54px;padding:2px" onchange="gs(${s.id}).c=this.value;render()"><select onchange="gs(${s.id}).k=+this.value;render()"><option value=1 ${s.k==1?'selected':''}>1.º</option><option value=2 ${s.k==2?'selected':''}>2.º</option></select><button class=gh style="flex:0 0 40px" onclick="mv(${i},-1)">↑</button><button class=gh style="flex:0 0 40px" onclick="mv(${i},1)">↓</button>${s.tr&&S.tr?'<button class=gh style="flex:0 0 40px" disabled>🔒</button>':`<button class=gh style="flex:0 0 40px" onclick="delSub(${s.id})">🗑️</button>`}</div>`).join('')}`}
+
+const catOpts=sel=>[x('Examen','Examen'),x('Trabajo','Treball'),x('Actividad','Activitat'),x('Proyecto','Projecte')].map((c,i)=>`<option ${i===sel?'selected':''}>${c}</option>`).join('');
+function evTable(s,evs){const out=[],seen={};
+ evs.forEach(q=>{if(q.grp){if(!seen[q.grp.id]){seen[q.grp.id]={g:q.grp,l:[]};out.push(seen[q.grp.id])}seen[q.grp.id].l.push(q)}else out.push({l:[q]})});
+ const row=q=>`<tr><td>${esc(q.n)} <span class=mu>${q.c}</span></td><td><input type=number step=.01 min=0 max=10 style="width:72px" value="${q.g??''}" placeholder="—" onchange="setEvG(${s.id},${q.id},this.value)"></td><td>${f(+q.p)}%</td><td><button onclick="delEv(${s.id},${q.id})">🗑️</button></td></tr>`;
+ return out.map(o=>o.g?`<tr><td colspan=4 style="text-align:left;background:var(--bg)"><b>${esc(o.g.n)}</b> <span class=mu>${o.g.tot}% · ${o.l.length} ${x('partes','parts')} · ${x('llevas','portes')} ${f(o.l.reduce((a,q)=>a+(num(q.g)||0)*q.p/100,0))} / ${f(o.g.tot/10)}</span> <button class=gh style="padding:3px 8px" onclick="delGrp(${s.id},${o.g.id})">🗑️ ${x('grupo','grup')}</button></td></tr>`+o.l.map(row).join(''):row(o.l[0])).join('')}
+function vSub(s){
+ const t=S.tri,r=raw(s,t),e=eff(s,t),fr=fin(s),det=s.mode==='det';
+ const evs=s.ev.filter(q=>q.t==t);
+ return `<button class=gh onclick="S.sel=null;render()">← ${x('Volver','Tornar')}</button><h1>${s.i} ${esc(s.n)}</h1>
+ <div class=card><b>${x('Cómo quieres introducir la nota','Com vols introduir la nota')}</b><div class=seg><button class="${det?'on':''}" onclick="setK(${s.id},'mode','det')">${x('Detallado con %','Detallat amb %')}</button><button class="${!det?'on':''}" onclick="setK(${s.id},'mode','dir')">${x('Solo nota final','Només nota final')}</button></div>
+ <b>${x('Si suspendes un trimestre','Si suspens un trimestre')}</b><div class=seg><button class="${s.rm==='cont'?'on':''}" onclick="setK(${s.id},'rm','cont')">${x('Evaluación continua','Avaluació contínua')}</button><button class="${s.rm==='exam'?'on':''}" onclick="setK(${s.id},'rm','exam')">${x('Examen trimestral','Examen trimestral')}</button></div>
+ <div class=mu>${x('Nota final de la asignatura','Nota final de l’assignatura')}: <b>${f(fr&&fr.v)}</b> ${fr?(fr.prov?x('(provisional · sobre lo evaluado '+f(fr.norm)+')','(provisional · sobre l’avaluat '+f(fr.norm)+')'):x('(definitiva)','(definitiva)')):''}</div></div>
+ ${triTabs()}
+ ${r&&bad(r)?`<div class=al>⚠️ <b>${x('Atención: trimestre suspendido','Atenció: trimestre suspès')}</b> (${f(r.prov?r.norm:r.v)}${r.prov?', '+x('provisional, sobre lo evaluado','provisional, sobre l’avaluat'):''})<br><span class=mu>${warn(s,t)}</span></div>`:''}
+ <div class=card><div class=row><div><span class=mu>${x('Llevas en el trimestre','Portes al trimestre')}</span><div class=big>${f(r&&r.v)}</div><span class=mu>${r?(r.prov?x('Provisional: '+f(r.norm)+' sobre el '+f(r.sp,0)+'% evaluado','Provisional: '+f(r.norm)+' sobre el '+f(r.sp,0)+'% avaluat'):x('Definitiva','Definitiva')):''}</span></div>
+ ${e&&e.st?`<div><span class=mu>${x('Nota efectiva','Nota efectiva')}</span><div class="big ${e.v<5?'ko':'ok'}">${f(e.v)}</div><span class=mu>${e.st==='cont'?x('Evaluación continua','Avaluació contínua'):x('Examen de recuperación','Examen de recuperació')}</span></div>`:''}</div>
+ ${!det?`<h2>${x('Nota final del trimestre','Nota final del trimestre')}</h2><input type=number step=.01 min=0 max=10 value="${s.dir[t]??''}" onchange="setD(${s.id},'dir',this.value)" placeholder="0–10">`:''}
+ ${s.rm==='exam'&&r&&!r.prov&&r.v<5?`<h2>${x('Nota del examen de recuperación','Nota de l’examen de recuperació')}</h2><input type=number step=.01 min=0 max=10 value="${s.rec[t]??''}" onchange="setD(${s.id},'rec',this.value)" placeholder="0–10">`:''}</div>
+ ${det?`<h2>${x('Evaluaciones','Avaluacions')}</h2><div class=card><div class=mu style="margin-bottom:6px">${x('Porcentaje repartido en este trimestre','Percentatge repartit en aquest trimestre')}: <b>${f(evs.reduce((a,q)=>a+ +q.p,0),0)}%</b> / 100%</div>${evs.length?`<table>${evTable(s,evs)}</table>`:`<span class=mu>${x('Sin evaluaciones en este trimestre.','Sense avaluacions en aquest trimestre.')}</span>`}</div>
+ <h2>${x('Añadir evaluación','Afegir avaluació')}</h2><div class="card row"><input id=en placeholder="${x('Nombre','Nom')}"><select id=ec><option>${x('Examen','Examen')}</option><option>${x('Trabajo','Treball')}</option><option>${x('Actividad','Activitat')}</option><option>${x('Proyecto','Projecte')}</option></select><input id=eg placeholder="${x('Nota','Nota')}"><input id=ep placeholder="%"><button class=pri onclick="addEv(${s.id})">＋</button></div>
+ <div class=mu style="margin:6px">${x('Si dejas la nota vacía, la evaluación queda pendiente y no cuenta.','Si deixes la nota buida, l’avaluació queda pendent i no compta.')}</div>
+ <h2>🧩 ${x('Grupo de partes iguales','Grup de parts iguals')}</h2><div class=card><div class=mu>${x('Ej.: Trabajos 30% en 3 partes = 3 trabajos del 10%. Se crean ya divididos y solo pones la nota de cada uno.','Ex.: Treballs 30% en 3 parts = 3 treballs del 10%. Es creen ja dividits i només poses la nota de cadascun.')}</div><div class=row style="margin-top:8px"><input id=gn placeholder="${x('Nombre (Trabajos)','Nom (Treballs)')}"><select id=gc>${catOpts(1)}</select><input id=gp placeholder="% ${x('total','total')}"><input id=gk placeholder="${x('Nº de partes','Nre. de parts')}"><button class=pri onclick="addGrp(${s.id})">＋</button></div></div>`:''}
+ ${vGoal(s)}${vSim(s)}
+ ${s.tr&&S.tr?`<div class=mu style="margin-top:14px">🔒 ${x('No se puede eliminar mientras el Treball de recerca esté activado en Perfil.','No es pot eliminar mentre el Treball de recerca estigui activat a Perfil.')}</div>`:`<button class=gh style="margin-top:14px" onclick="delSub(${s.id})">🗑️ ${x('Eliminar asignatura','Eliminar assignatura')}</button>`}`}
+
+function vGoal(s){const g=S.goal??7,r=raw(s,S.tri);
+ let out='';if(r&&r.sp<99.9&&s.mode==='det'){const need=(g-r.v)*100/(100-r.sp);out=need>10?`<b class=ko>${x('Objetivo imposible: necesitarías','Objectiu impossible: necessitaries')} ${f(need)}</b>`:`${x('Necesitas un','Necessites un')} <b>${f(Math.max(need,0))}</b> ${x('de media en el '+f(100-r.sp,0)+'% restante','de mitjana en el '+f(100-r.sp,0)+'% restant')}`}
+ else out=x('Registra evaluaciones parciales (con % menor al 100%) para calcularlo.','Registra avaluacions parcials (amb % inferior al 100%) per calcular-ho.');
+ return `<h2>🎯 ${x('Calculadora de objetivos','Calculadora d’objectius')}</h2><div class=card><div class=row><span>${x('Media objetivo del trimestre','Mitjana objectiu del trimestre')}</span><input type=number min=5 max=10 step=.5 value=${g} onchange="S.goal=Math.min(10,Math.max(5,+this.value||7));render()"></div><div style="margin-top:8px">${out}</div></div>`}
+
+function vSim(s){const q=S.sim,g=num(q.g),p=num(q.p),det=s.mode==='det';let out=`<span class=mu>${x('Prueba una nota hipotética: no modifica tus datos.','Prova una nota hipotètica: no modifica les teves dades.')}</span>`;
+ if(g!=null&&g>=0&&g<=10&&(!det||(p!=null&&p>0&&p<=100))){const c=JSON.parse(JSON.stringify(s));if(det)c.ev.push({g,p,t:S.tri});else c.dir[S.tri]=g;
+  const r=raw(c,S.tri),fn=fin(c),e=eff(c,S.tri);out=`${x('El trimestre quedaría en','El trimestre quedaria en')} <b>${f(e.v)}</b>${r.prov?' ('+f(r.norm)+' '+x('sobre lo evaluado','sobre l’avaluat')+')':''}<br>${x('Nota final de la asignatura','Nota final de l’assignatura')}: <b>${f(fn.v)}</b> ${fn.prov?x('(provisional)','(provisional)'):''}`}
+ return `<h2>🧪 ${x('Simulador','Simulador')}</h2><div class=card><div class=row><input placeholder="${x('Nota hipotética','Nota hipotètica')}" value="${esc(q.g)}" onchange="S.sim.g=this.value;render()">${det?`<input placeholder="% ${x('de la evaluación','de l’avaluació')}" value="${esc(q.p)}" onchange="S.sim.p=this.value;render()">`:''}</div><div style="margin-top:8px">${out}</div></div>`}
+
+function evRow(e){const s=gs(e.s);return `<div class="row" style="margin-top:6px;border-left:6px solid ${s?s.c:'#888'};padding-left:8px"><input type=checkbox style="flex:0 0 22px" ${e.done?'checked':''} onchange="tgl(${e.id})"><div style="flex:3 1 120px;${e.done?'text-decoration:line-through;opacity:.6':''}"><b>${esc(e.n)}</b><div class=mu>${e.d} · ${e.k}${s?' · '+esc(s.n):''}</div></div><button class=gh style="flex:0 0 40px" onclick="delAg(${e.id})">🗑️</button></div>`}
+function vAg(){const av=S.av,ad=S.ad,d0=fd(ad),loc=S.lang==='ca'?'ca':'es',ev=k=>S.ev.filter(e=>e.d===k),today=iso(new Date());
+ const chip=e=>{const s=gs(e.s);return `<div style="font-size:11px;border-left:3px solid ${s?s.c:'#888'};padding:1px 4px;margin-top:2px;background:var(--bg);border-radius:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;${e.done?'text-decoration:line-through;opacity:.6':''}">${esc(e.n)}</div>`};
+ let body='',title='';
+ if(av==='m'){title=d0.toLocaleDateString(loc,{month:'long',year:'numeric'});const off=(new Date(d0.getFullYear(),d0.getMonth(),1).getDay()+6)%7,dim=new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate();let cells='';for(let i=0;i<off;i++)cells+='<div></div>';
+  for(let d=1;d<=dim;d++){const k=iso(new Date(d0.getFullYear(),d0.getMonth(),d)),es=ev(k);cells+=`<div onclick="S.ad='${k}';render()" style="min-height:62px;padding:3px;border-radius:10px;border:1px solid ${k===ad?'var(--a)':'var(--ln)'};cursor:pointer;overflow:hidden;background:${k===today?'color-mix(in srgb,var(--a) 14%,var(--c))':'var(--c)'}"><b style="font-size:12px">${d}</b>${es.slice(0,2).map(chip).join('')}${es.length>2?'<div class=mu>+'+(es.length-2)+'</div>':''}</div>`}
+  body=`<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">${['L','M','X','J','V','S','D'].map(l=>`<div class=mu style="text-align:center">${l}</div>`).join('')}${cells}</div><h2>${fd(ad).toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'long'})}</h2><div class=card>${ev(ad).map(evRow).join('')||`<span class=mu>${x('Sin eventos este día.','Sense esdeveniments aquest dia.')}</span>`}</div>`}
+ else if(av==='w'){const mon=add(ad,-((d0.getDay()+6)%7),'d');title=fd(mon).toLocaleDateString(loc,{day:'numeric',month:'short'})+' – '+fd(add(mon,6,'d')).toLocaleDateString(loc,{day:'numeric',month:'short'});
+  body=[0,1,2,3,4,5,6].map(i=>{const k=add(mon,i,'d');return `<div class=card style="margin-top:8px;${k===today?'border-color:var(--a)':''}"><b>${fd(k).toLocaleDateString(loc,{weekday:'long',day:'numeric'})}</b>${ev(k).map(evRow).join('')||`<div class=mu>—</div>`}</div>`}).join('')}
+ else{title=d0.toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'long',year:'numeric'});body=`<div class=card>${ev(ad).map(evRow).join('')||`<span class=mu>${x('Sin eventos este día.','Sense esdeveniments aquest dia.')}</span>`}</div>`}
+ return `<h1>Agenda</h1><div class=seg>${[['m',x('Mes','Mes')],['w',x('Semana','Setmana')],['d',x('Día','Dia')]].map(a=>`<button class="${av===a[0]?'on':''}" onclick="S.av='${a[0]}';render()">${a[1]}</button>`).join('')}</div>
+ <div class=row style="justify-content:space-between;margin-bottom:8px"><button class=gh style="flex:0 0 44px" onclick="S.ad=add(S.ad,-1,S.av);render()">‹</button><b style="flex:3;text-align:center;text-transform:capitalize">${title}</b><button class=gh style="flex:0 0 44px" onclick="S.ad=add(S.ad,1,S.av);render()">›</button><button class=gh style="flex:0 0 auto" onclick="S.ad=iso(new Date());render()">${x('Hoy','Avui')}</button></div>${body}
+ <h2>＋ ${x('Nuevo evento','Nou esdeveniment')}</h2><div class="card row"><input id=an placeholder="${x('Título','Títol')}"><input id=adt type=date value="${ad}"><select id=at><option>${x('Examen','Examen')}</option><option>${x('Trabajo','Treball')}</option><option>${x('Entrega','Lliurament')}</option><option>${x('Evento','Esdeveniment')}</option><option>${x('Recordatorio','Recordatori')}</option></select><select id=as>${S.subs.map(s=>`<option value=${s.id}>${esc(s.n)}</option>`).join('')}</select><button class=pri onclick="addAg()">＋</button></div>
+ <div class="al" style="margin-top:10px">ℹ️ ${x('Google Calendar: integración opcional pendiente (requiere credenciales de Google).','Google Calendar: integració opcional pendent (requereix credencials de Google).')}</div>`}
+
+const NEWS=[
+ {t:['La PAU 2027 en Cataluña ya tiene calendario: ordinaria el 1, 2 y 3 de junio de 2027, y la extraordinaria pasa de septiembre a julio (6, 7 y 8).','La PAU 2027 a Catalunya ja té calendari: ordinària l’1, 2 i 3 de juny del 2027, i l’extraordinària passa de setembre a juliol (6, 7 i 8).'],s:'3Cat',yr:2027,d:'2026-10-07',u:'https://www.3cat.cat/3catinfo/selectivitat-2027-calendari-de-les-pau-amb-la-convocatoria-extraordinaria-per-primer-cop-al-juliol/noticia/3432789/'},
+ {t:['El Departamento de Recerca i Universitats comunicó el calendario a través del Consell Interuniversitari de Catalunya; la novedad es el adelanto de la extraordinaria a julio.','El Departament de Recerca i Universitats va comunicar el calendari mitjançant el Consell Interuniversitari de Catalunya; la novetat és l’avançament de l’extraordinària al juliol.'],s:'Aldia.cat (comunicado de la Generalitat)',yr:2027,d:'2026-10-06',u:'https://www.aldia.cat/gent/noticia-catalunya-fara-les-pau-l1-juny-convocatoria-extraordinaria-juliol-20261006171211.html'},
+ {t:['Fuente oficial: ponderaciones de las materias para la admisión (Canal Universitats). Revisa el año de cada tabla antes de usarla.','Font oficial: ponderacions de les matèries per a l’admissió (Canal Universitats). Revisa l’any de cada taula abans d’usar-la.'],s:'Generalitat de Catalunya',yr:'*',d:x0(),u:'https://universitats.gencat.cat/ca/preinscripcions/ponderacions/'},
+ {t:['Fuente oficial: calendario de preinscripciones universitarias en Cataluña.','Font oficial: calendari de preinscripcions universitàries a Catalunya.'],s:'Generalitat de Catalunya',yr:'*',d:x0(),u:'https://universitats.gencat.cat/ca/preinscripcions/calendari/index.html'}];
+function x0(){return '—'}
+function vPau(){const p=S.pau,pt=S.pt,B=num(p.b),F=num(p.f),cf=p.via==='cfgs';
+ const tabs=`<div class=seg>${[['calc',x('Calculadora','Calculadora')],['news',x('Noticias','Notícies')],['cfg',x('Mi config.','La meva config.')],['tg',x('Mis grados','Els meus graus')]].map(a=>`<button class="${pt===a[0]?'on':''}" onclick="S.pt='${a[0]}';render()">${a[1]}</button>`).join('')}</div>`;
+ const n1=p.n1||x('Materia 1','Matèria 1'),n2=p.n2||x('Materia 2','Matèria 2');
+ const adm=(num(p.a)||0)*(num(p.pa)||0)+(num(p.c)||0)*(num(p.pc)||0),res=B!=null&&(cf||F!=null)?(cf?B:0.6*B+0.4*F)+Math.min(4,adm):null;
+ const inp=(k,l,ph)=>`<div><span class=mu>${l}</span><input value="${esc(p[k])}" placeholder="${ph||''}" onchange="S.pau.${k}=this.value;render()"></div>`;
+ let body='';
+ if(pt==='calc')body=`<div class=card><b>${cf?x('Calculadora PAU (CFGS) sobre 14','Calculadora PAU (CFGS) sobre 14'):x('Calculadora PAU (Bachillerato) sobre 14','Calculadora PAU (Batxillerat) sobre 14')}</b>
+ <div class=mu>${cf?x('Media del ciclo + hasta 4 pts de 2 materias de admisión. Confirma la fórmula en la fuente oficial.','Mitjana del cicle + fins a 4 pts de 2 matèries d’admissió. Confirma la fórmula a la font oficial.'):'60% '+x('media Bach.','mitjana Batx.')+' + 40% '+x('fase obligatoria','fase obligatòria')+' + '+x('hasta 4 pts de 2 materias de admisión','fins a 4 pts de 2 matèries d’admissió')}</div>
+ <div class=row style="margin-top:8px">${inp('b',cf?x('Media del ciclo','Mitjana del cicle'):x('Media Bachillerato','Mitjana Batxillerat'),'0–10')}${cf?'':`<button class=gh onclick="usaM()">${x('Usar mi media','Usar la meva mitjana')} ${f(bach()&&bach().v)}</button>`}</div>
+ ${cf?'':`<div class=row>${inp('f',x('Fase obligatoria','Fase obligatòria'),'0–10')}</div>`}
+ <div class=row>${inp('a',n1+': '+x('nota','nota'))}${inp('pa',x('Ponderación (0–0,2)','Ponderació (0–0,2)'))}</div><div class=row>${inp('c',n2+': '+x('nota','nota'))}${inp('pc',x('Ponderación (0–0,2)','Ponderació (0–0,2)'))}</div>
+ <div class=big style="margin-top:10px">${f(res)}<small class=mu> / 14</small></div>
+ <div class=al>ℹ️ ${x('Las ponderaciones y notas de corte no se incluyen: introdúcelas desde la fuente oficial. Cataluña: ','Les ponderacions i notes de tall no s’inclouen: introdueix-les des de la font oficial. Catalunya: ')}<a href="https://universitats.gencat.cat/ca/preinscripcions/ponderacions/" target=_blank rel=noopener>universitats.gencat.cat</a></div></div>`;
+ if(pt==='news')body=`<div class=mu style="margin-bottom:8px">${x('Consultado el 10/12/2026. Esta lista no se actualiza sola.','Consultat el 10/12/2026. Aquesta llista no s’actualitza sola.')}</div>`+(NEWS.some(n=>n.yr===p.yr)?'':`<div class=al>${x('No tengo noticias verificadas para la PAU '+p.yr+'. Consulta las fuentes oficiales:','No tinc notícies verificades per a la PAU '+p.yr+'. Consulta les fonts oficials:')}</div>`)+NEWS.filter(n=>n.yr===p.yr||n.yr==='*').map(n=>`<div class=card style="margin-bottom:8px">${n.t[S.lang==='ca'?1:0]}<div class=mu style="margin-top:4px">${esc(n.s)} · ${n.d} · <a href="${n.u}" target=_blank rel=noopener>${x('Abrir','Obrir')}</a></div></div>`).join('');
+ if(pt==='cfg')body=`<div class=card><b>${x('Vía de acceso','Via d’accés')}</b><div class=seg><button class="${!cf?'on':''}" onclick="S.pau.via='bach';render()">Bachillerato</button><button class="${cf?'on':''}" onclick="S.pau.via='cfgs';render()">CFGS</button></div>
+ <div class=row>${inp('cv',x('Convocatoria (ordinaria/extraordinaria)','Convocatòria (ordinària/extraordinària)'))}${inp('cc',x('Comunidad autónoma','Comunitat autònoma'))}</div><div class=row>${inp('un',x('Universidad','Universitat'))}${inp('gr',x('Grado','Grau'))}</div><div class=row>${inp('n1',x('Materia de admisión 1','Matèria d’admissió 1'))}${inp('n2',x('Materia de admisión 2','Matèria d’admissió 2'))}</div></div>`;
+ if(pt==='tg')body=`<div class="card row"><input id=tn placeholder="${x('Grado y universidad','Grau i universitat')}"><input id=tc placeholder="${x('Nota de corte','Nota de tall')}"><input id=ty value="${p.yr-1}" placeholder="${x('Año de la nota','Any de la nota')}"><button class=pri onclick="addTg()">＋</button></div>
+ <div class=mu style="margin:6px">${x('Nota simulada actual','Nota simulada actual')}: <b>${f(res)}</b> / 14. ${x('Introduce la nota de corte oficial y su año.','Introdueix la nota de tall oficial i el seu any.')}</div>
+ ${S.tg.map(g=>{const c=num(g.c);return `<div class="card row" style="margin-top:8px"><div style="flex:3 1 150px"><b>${esc(g.n)}</b><div class=mu>${x('Corte','Tall')} ${esc(g.c)} (${esc(g.y)})</div>${+g.y!==p.yr-1&&+g.y!==p.yr?`<div class=mu style="color:#f59e0b">⚠️ ${x('Referencia de '+esc(g.y)+'; para tu PAU '+p.yr+' usa la del '+(p.yr-1)+' o la más reciente','Referència de '+esc(g.y)+'; per a la teva PAU '+p.yr+' usa la del '+(p.yr-1)+' o la més recent')}</div>`:''}</div><div class="${res!=null&&c!=null?(res>=c?'ok':'ko'):''}">${res!=null&&c!=null?(res>=c?'✅ '+x('Alcanzas','Arribes'):'❌ −'+f(c-res)):'—'}</div><button onclick="S.tg=S.tg.filter(q=>q.id!=${g.id});render()">🗑️</button></div>`}).join('')}`;
+ return `<h1>PAU</h1><div class=row style="margin:-6px 0 6px"><span style="flex:3 1 140px">🗓️ ${x('Año en que haré la PAU','Any en què faré la PAU')}</span><select style="flex:1 1 90px" onchange="S.pau.yr=+this.value;render()">${[2026,2027,2028,2029,2030].map(y=>`<option ${p.yr==y?'selected':''}>${y}</option>`).join('')}</select></div>${tabs}${body}`}
+
+function impOld(){let o=null;try{o=JSON.parse(localStorage.getItem('sf'))}catch(e){}
+ if(!o||!o.subs)return toast(x('No hay datos antiguos en este dispositivo','No hi ha dades antigues en aquest dispositiu'));
+ if(!confirm(x('Esto REEMPLAZARÁ los datos actuales de tu cuenta por el expediente antiguo guardado en este dispositivo. ¿Continuar?','Això SUBSTITUIRÀ les dades actuals del teu compte pel expedient antic desat en aquest dispositiu. Continuar?')))return;
+ const nm=S.user;try{localStorage.setItem('sfm_done','1')}catch(e){}S=o;fix();S.user=S.user||nm;S.v='prof';render();toast(x('Expediente antiguo importado a tu cuenta','Expedient antic importat al teu compte'))}
+function acc(){const st=SY==='saving'||busy?x('⏳ Guardando…','⏳ Desant…'):SY==='err'?x('⚠️ No se pudo guardar en la nube: ','⚠️ No s’ha pogut desar al núvol: ')+esc(SE):SY==='offline'?x('📴 Sin conexión: guardado en este dispositivo, se sincronizará al volver','📴 Sense connexió: desat en aquest dispositiu, es sincronitzarà en tornar'):x('☁️ Sincronizado con tu cuenta','☁️ Sincronitzat amb el teu compte')+(LS?' · '+new Date(LS).toLocaleTimeString(S.lang==='ca'?'ca':'es',{hour:'2-digit',minute:'2-digit'}):'');
+ let leg=false;try{const o=JSON.parse(localStorage.getItem('sf'));leg=!!(o&&o.subs)&&!localStorage.getItem('sfm_done')}catch(e){}
+ return `<div class=card><div class=row style="flex-wrap:nowrap"><div class=av style="flex:0 0 54px">${esc((S.user||(U&&U.email)||'?')[0].toUpperCase())}</div><div><span class=mu>${x('Nombre de usuario','Nom d’usuari')}</span><input value="${esc(S.user)}" placeholder="${x('Tu nombre','El teu nom')}" onchange="S.user=this.value.trim();render()"></div></div>
+ <div style="margin-top:10px"><span class=mu>${x('Correo electrónico','Correu electrònic')}</span><div><b>${esc(U?U.email:'')}</b></div></div><div class=mu style="margin:8px 0">${st}</div>
+ <div class=row><button class=gh onclick="logout()">🚪 ${x('Cerrar sesión','Tancar sessió')}</button>${leg?`<button class=gh onclick="impOld()">📥 ${x('Importar datos antiguos de este dispositivo','Importar dades antigues d’aquest dispositiu')}</button>`:''}</div></div>`}
+function lgFull(){const a=AC,lv=Math.floor(a.xp/100)+1,l=S.lang==='ca'?1:0,t=S.subs.length;
+ return `<div class=card><div class=row><div><span class=mu>${x('Nivel','Nivell')}</span><div class=big>${lv}</div></div><div style="flex:3 1 160px"><span class=mu>⚡ ${a.xp} XP</span><div class=bar style="background:var(--ln)"><i style="width:${a.xp%100}%;background:linear-gradient(90deg,var(--a),var(--b))"></i></div><span class=mu>${100-a.xp%100} XP ${x('para el siguiente nivel','per al següent nivell')}</span></div></div>
+ <div class=mu style="margin-top:8px">📊 ${x('Estadísticas','Estadístiques')}: ${t} ${x('asignaturas','assignatures')} · ${a.n} ${x('notas','notes')} · ${x('Bachillerato','Batxillerat')} ${f(bach()&&bach().v)}</div></div>
+ <h2>${x('Insignias','Insígnies')}</h2><div class=grid style="grid-template-columns:repeat(2,1fr)">${a.A.map(b=>`<div class="badge ${b.ok?'':'lk'}"><b>${b.i}</b>${b.n[l]}<div class=mu>${b.d[l]}</div></div>`).join('')}</div>
+ <h2>${x('Retos','Reptes')}</h2><div class=card>${a.ch.map(c=>`<div style="margin-bottom:8px">${c[0][l]} <b style="float:right">${Math.min(c[1],c[2])}/${c[2]}</b><div class=bar style="background:var(--ln)"><i style="width:${Math.min(100,c[1]/c[2]*100)}%;background:linear-gradient(90deg,var(--a),var(--b))"></i></div></div>`).join('')}</div>`}
+function dashCfg(){const lb={stats:['Estadísticas','Estadístiques'],prog:['Progreso','Progrés'],alerts:['Alertas','Alertes'],cards:['Asignaturas','Assignatures'],events:['Eventos','Esdeveniments'],tip:['Profesor IA','Professor IA'],logros:['Logros','Assoliments'],rank:['Ranking','Rànquing']};
+ return S.dash.map((k,i)=>`<div class=row style="margin-top:6px;flex-wrap:nowrap"><input type=checkbox style="flex:0 0 22px" ${S.hide[k]?'':'checked'} onchange="S.hide['${k}']=!this.checked;render()"><span style="flex:3">${lb[k][S.lang==='ca'?1:0]}</span><button class=gh style="flex:0 0 40px" onclick="mvD(${i},-1)">↑</button><button class=gh style="flex:0 0 40px" onclick="mvD(${i},1)">↓</button></div>`).join('')}
+function vProf(){return `<h1>${x('Perfil y ajustes','Perfil i ajustos')}</h1>${acc()}
+ <h2>🏅 ${x('Logros','Assoliments')}</h2>${lgFull()}
+ <h2>${x('Curso y trimestre actuales','Curs i trimestre actuals')}</h2><div class=card><div class=mu>${x('Resumen solo muestra este curso y trimestre.','Resum només mostra aquest curs i trimestre.')}</div><div class=seg>${[1,2].map(k=>`<button class="${S.cur.k==k?'on':''}" onclick="S.cur.k=${k};render()">${k}.º Bach.</button>`).join('')}</div><div class=seg>${[1,2,3].map(t=>`<button class="${S.cur.t==t?'on':''}" onclick="S.cur.t=${t};render()">${TL()[t-1]} ${x('trimestre','trimestre')}</button>`).join('')}</div></div>
+ <h2>${x('Apariencia','Aparença')}</h2><div class=card><b>${x('Idioma','Idioma')}</b><div class=seg><button class="${S.lang==='es'?'on':''}" onclick="S.lang='es';render()">Castellano</button><button class="${S.lang==='ca'?'on':''}" onclick="S.lang='ca';render()">Català</button></div>
+ <b>${x('Tema','Tema')}</b><div class=seg><button class="${!S.d?'on':''}" onclick="S.d=false;render()">☀️ ${x('Claro','Clar')}</button><button class="${S.d?'on':''}" onclick="S.d=true;render()">🌙 ${x('Oscuro','Fosc')}</button></div>
+ <b>${x('Paleta','Paleta')}</b><div>${Object.keys(P).map(k=>`<button class="sw ${S.pal===k?'on':''}" title="${k}" style="background:linear-gradient(135deg,${P[k][0]},${P[k][1]})" onclick="S.pal='${k}';render()"></button>`).join('')}</div></div>
+ <h2>${x('Resumen: secciones y orden','Resum: seccions i ordre')}</h2><div class=card>${dashCfg()}</div>
+ <h2>📑 Treball de recerca</h2><div class="card row" style="flex-wrap:nowrap"><div style="flex:3"><b>${x('Hago el Treball de recerca','Faig el Treball de recerca')}</b><div class=mu>${x('Crea la asignatura y le da un peso propio en la nota de Bachillerato.','Crea l’assignatura i li dóna un pes propi a la nota de Batxillerat.')}</div></div><button class="${S.tr?'on':'gh'}" style="flex:0 0 auto" onclick="setTR(${!S.tr})">${S.tr?x('Activado','Activat'):x('Desactivado','Desactivat')}</button></div>
+ <h2>${x('Pesos de los trimestres (dentro de cada asignatura)','Pesos dels trimestres (dins de cada assignatura)')}</h2><div class="card row">${S.w.map((w,i)=>`<div><span class=mu>${TL()[i]}</span><input type=number id=w${i} value=${w}></div>`).join('')}<button class=pri onclick="setW()">${x('Guardar','Desar')}</button></div>
+ <h2>${x('Pesos en la nota de Bachillerato','Pesos a la nota de Batxillerat')}</h2><div class="card row">${(S.tr?[...S.cw,S.trw]:S.cw).map((w,i)=>`<div><span class=mu>${i<2?(i+1)+'.º Bach.':'Treball de recerca'}</span><input type=number id=cw${i} value=${w}></div>`).join('')}<button class=pri onclick="setCW()">${x('Guardar','Desar')}</button></div>
+ <h2>🧩 ${x('Extensiones','Extensions')}</h2>${ext()}
+ <h2>${x('Copia de seguridad','Còpia de seguretat')}</h2><div class=card><textarea id=bk>${esc(JSON.stringify(S))}</textarea><div class=row style="margin-top:8px"><button class=gh onclick="$('bk').select();document.execCommand('copy');toast('${x('Copiado','Copiat')}')">${x('Copiar datos','Copiar dades')}</button><button class=pri onclick="imp()">${x('Importar pegado','Importar enganxat')}</button></div></div>
+ <div class="al" style="margin-top:12px">ℹ️ ${x('Tus datos se guardan solos en tu cuenta y en este dispositivo. El Profesor IA usa reglas basadas en tus notas, sin modelo de IA conectado.','Les teves dades es desen soles al teu compte i en aquest dispositiu. El Professor IA fa servir regles basades en les teves notes, sense model d’IA connectat.')}</div>`}
+
+/* ---------- EXTENSIONES: Google Calendar ---------- */
+const netErr=e=>/fetch|network|Load failed/i.test(e.message)?x('Sin conexión con Google. Comprueba tu conexión.','Sense connexió amb Google. Comprova la teva connexió.'):e.message;
+function gcLoad(){return new Promise((ok,ko)=>{if(window.google&&google.accounts)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>ko(new Error('Failed to fetch'));document.head.appendChild(s)})}
+async function gcConnect(){try{if(!X.gcId)return toast(x('Falta el Client ID de Google','Falta el Client ID de Google'));await gcLoad();
+ google.accounts.oauth2.initTokenClient({client_id:X.gcId,scope:'https://www.googleapis.com/auth/calendar.events',callback:r=>{if(r.access_token){X.gcTok=r.access_token;X.gcExp=Date.now()+(r.expires_in-60)*1000;sx();toast(x('Google Calendar conectado','Google Calendar connectat'))}else toast(x('No se concedió el permiso','No s’ha concedit el permís'))}}).requestAccessToken()}catch(e){toast(netErr(e))}}
+async function gcq(path,opt){if(!X.gcTok||Date.now()>X.gcExp)throw new Error(x('Sesión de Google caducada: vuelve a conectar','Sessió de Google caducada: torna a connectar'));
+ const r=await fetch('https://www.googleapis.com/calendar/v3'+path,Object.assign({headers:{Authorization:'Bearer '+X.gcTok,'Content-Type':'application/json'}},opt));if(!r.ok)throw new Error('Google '+r.status);return r.json()}
+async function gcImport(){try{const a=new Date().toISOString(),b=new Date(Date.now()+90*864e5).toISOString(),j=await gcq('/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=100&timeMin='+a+'&timeMax='+b);let n=0;
+ (j.items||[]).forEach(e=>{const d=((e.start&&(e.start.date||e.start.dateTime))||'').slice(0,10);if(!d||S.ev.some(q=>q.gid===e.id))return;S.ev.push({id:Math.random()*1e9|0,n:e.summary||x('(sin título)','(sense títol)'),d,k:x('Evento','Esdeveniment'),s:0,done:false,gid:e.id});n++});
+ toast(n+x(' eventos importados',' esdeveniments importats'))}catch(e){toast(netErr(e))}}
+async function gcExport(){try{let n=0;for(const e of S.ev.filter(q=>!q.gid)){const r=await gcq('/calendars/primary/events',{method:'POST',body:JSON.stringify({summary:e.n+' ('+e.k+')',start:{date:e.d},end:{date:add(e.d,1,'d')}})});e.gid=r.id;n++}toast(n+x(' eventos enviados',' esdeveniments enviats'))}catch(e){toast(netErr(e))}}
+function ext(){const e=S.ext;
+ return `<div class=card><div class=row style="flex-wrap:nowrap"><div style="flex:3"><b>Google Calendar</b><div class=mu>${x('Importa tus eventos y envía los de StudyFlow a tu calendario.','Importa els teus esdeveniments i envia els d’StudyFlow al teu calendari.')}</div></div><input type=checkbox style="flex:0 0 26px;height:26px" ${e.gc?'checked':''} onchange="S.ext.gc=this.checked;render()"></div>
+ ${e.gc?`<div class=row style="margin-top:8px"><div><span class=mu>Client ID OAuth</span><input value="${esc(X.gcId||'')}" placeholder="xxxx.apps.googleusercontent.com" onchange="X.gcId=this.value.trim();sx()"></div></div><div class=mu style="margin-top:6px">${x('En Google Cloud: activa Calendar API, crea un ID de cliente OAuth (Web) y añade la dirección de tu app como origen autorizado.','A Google Cloud: activa Calendar API, crea un ID de client OAuth (Web) i afegeix l’adreça de la teva app com a origen autoritzat.')}</div><div class=row style="margin-top:8px"><button class=pri onclick="gcConnect()">${x('Conectar','Connectar')}</button>${X.gcTok&&Date.now()<X.gcExp?`<button class=gh onclick="gcImport()">⬇️ ${x('Importar','Importar')}</button><button class=gh onclick="gcExport()">⬆️ ${x('Enviar','Enviar')}</button>`:''}</div>`:''}</div>`}
+
+/* ---------- ACCIONES ---------- */
+function go(i){S.sel=i;S.v='notes';render()}
+function setK(i,k,v){gs(i)[k]=v;render()}
+function setD(i,k,v){const n=num(v),s=gs(i);if(v!==''&&(n==null||n<0||n>10))return toast(x('La nota debe estar entre 0 y 10','La nota ha d’estar entre 0 i 10'));s[k][S.tri]=v;render()}
+function addEv(i){const s=gs(i),g=$('eg').value.trim(),n=num(g),p=num($('ep').value);
+ if(g!==''&&(n==null||n<0||n>10))return toast(x('Nota entre 0 y 10','Nota entre 0 i 10'));
+ if(p==null||p<=0||p>100)return toast(x('El porcentaje debe estar entre 1 y 100','El percentatge ha d’estar entre 1 i 100'));
+ s.ev.push({id:Math.random()*1e9|0,n:$('en').value.trim()||x('Evaluación','Avaluació'),c:$('ec').value,g:g===''?null:n,p,t:S.tri});render()}
+function setEvG(i,e,v){const s=gs(i),q=s.ev.find(z=>z.id==e),n=num(v);if(v!==''&&(n==null||n<0||n>10))return toast(x('Nota entre 0 y 10','Nota entre 0 i 10'));q.g=v===''?null:n;render()}
+function addGrp(i){const s=gs(i),tot=num($('gp').value),k=Math.round(num($('gk').value)||0),nm=$('gn').value.trim()||x('Trabajos','Treballs');
+ if(tot==null||tot<=0||tot>100)return toast(x('El % total debe estar entre 1 y 100','El % total ha d’estar entre 1 i 100'));
+ if(k<2||k>20)return toast(x('Pon entre 2 y 20 partes','Posa entre 2 i 20 parts'));
+ const grp={id:Math.random()*1e9|0,n:nm,tot},each=Math.round(tot/k*100)/100;let acc=0;
+ for(let j=1;j<=k;j++){const p=j===k?Math.round((tot-acc)*100)/100:each;acc+=p;s.ev.push({id:Math.random()*1e9|0,n:nm+' '+j,c:$('gc').value,g:null,p,t:S.tri,grp})}
+ render()}
+function delGrp(i,g){const s=gs(i);s.ev=s.ev.filter(q=>!(q.grp&&q.grp.id==g));render()}
+function delEv(i,e){const s=gs(i);s.ev=s.ev.filter(q=>q.id!=e);render()}
+function addSub(){const n=$('sn').value.trim();if(!n)return toast(x('Escribe un nombre','Escriu un nom'));S.subs.push(mk(n,$('si').value.trim()||'📘',$('sc').value,+$('sk').value));render()}
+function addCat(n){const c=[...CAT,...XCAT].find(q=>q[0]===n);if(!c)return;S.subs.push(mk(c[0],c[1],c[2],+$('sk').value));render()}
+function delSub(i){const q=gs(i);if(q&&q.tr&&S.tr)return toast(x('No se puede eliminar: desactiva el Treball de recerca en Perfil','No es pot eliminar: desactiva el Treball de recerca a Perfil'));if(S.cd!==i){S.cd=i;return toast(x('Pulsa otra vez 🗑️ para eliminarla con todas sus notas','Prem una altra vegada 🗑️ per eliminar-la amb totes les notes'))}S.cd=null;S.subs=S.subs.filter(s=>s.id!=i);S.sel=null;render()}
+function mv(i,d){const j=i+d;if(j<0||j>=S.subs.length)return;[S.subs[i],S.subs[j]]=[S.subs[j],S.subs[i]];render()}
+function mvD(i,d){const j=i+d;if(j<0||j>=S.dash.length)return;[S.dash[i],S.dash[j]]=[S.dash[j],S.dash[i]];render()}
+function addAg(){const n=$('an').value.trim(),d=$('adt').value;if(!n||!d)return toast(x('Pon título y fecha','Posa títol i data'));S.ev.push({id:Math.random()*1e9|0,n,d,k:$('at').value,s:+$('as').value,done:false});S.ad=d;render()}
+function tgl(i){const e=S.ev.find(q=>q.id==i);e.done=!e.done;render()}
+function delAg(i){S.ev=S.ev.filter(q=>q.id!=i);render()}
+function addTg(){const n=$('tn').value.trim();if(!n)return;S.tg.push({id:Math.random()*1e9|0,n,c:$('tc').value,y:$('ty').value});render()}
+function usaM(){const b=bach();if(!b)return toast(x('Aún no tienes notas','Encara no tens notes'));S.pau.b=b.v.toFixed(2);toast(b.prov?x('Media provisional: faltan evaluaciones o cursos','Mitjana provisional: falten avaluacions o cursos'):x('Media definitiva copiada','Mitjana definitiva copiada'))}
+function setW(){const w=[0,1,2].map(i=>+$('w'+i).value);if(w.some(v=>!(v>=0))||Math.abs(w[0]+w[1]+w[2]-100)>.01)return toast(x('Los pesos deben sumar 100%','Els pesos han de sumar 100%'));S.w=w;toast(x('Pesos guardados','Pesos desats'))}
+function setTR(on){if(on){if(!S.subs.some(s=>s.tr)){const t=mk('Treball de recerca','📑','#14b8a6',2);t.tr=true;S.subs.push(t)}S.tr=true;S.cw2=[...S.cw];S.cw=[45,45];S.trw=10;S.trc=false;render();return}
+ const t=S.subs.find(q=>q.tr),has=t&&(t.ev.length||Object.values(t.dir).some(v=>v!=='')||Object.values(t.rec).some(v=>v!==''));
+ if(has&&!S.trc){S.trc=true;return toast(x('Se borrarán las notas del Treball de recerca. Pulsa otra vez para desactivarlo','S’esborraran les notes del Treball de recerca. Prem una altra vegada per desactivar-lo'))}
+ S.subs=S.subs.filter(q=>!q.tr);S.tr=false;S.trc=false;S.cw=S.cw2&&S.cw2.length===2?S.cw2:[50,50];S.trw=0;if(S.sel&&!gs(S.sel))S.sel=null;render()}
+function setCW(){const n=S.tr?3:2,w=[...Array(n).keys()].map(i=>+$('cw'+i).value);if(w.some(v=>!(v>=0))||Math.abs(w.reduce((p,q)=>p+q,0)-100)>.01)return toast(x('Los pesos deben sumar 100%','Els pesos han de sumar 100%'));S.cw=[w[0],w[1]];if(S.tr)S.trw=w[2];toast(x('Pesos guardados','Pesos desats'))}
+function imp(){try{const d=JSON.parse($('bk').value);if(!d.subs)throw 0;if(!confirm(x('Esto REEMPLAZARÁ todos los datos actuales de tu cuenta por los del texto pegado. ¿Continuar?','Això SUBSTITUIRÀ totes les dades actuals del teu compte pels del text enganxat. Continuar?')))return;const nm=S.user;S=d;fix();S.user=S.user||nm;toast(x('Datos importados','Dades importades'))}catch(e){toast(x('JSON no válido','JSON no vàlid'))}}
+
+function render(){
+ document.documentElement.dataset.d=S.d?1:0;document.documentElement.lang=S.lang;
+ const st=document.documentElement.style;st.setProperty('--a',P[S.pal][0]);st.setProperty('--b',P[S.pal][1]);
+if(!U||booting){$('app').innerHTML=(M?`<div class=toast>${M}</div>`:'')+authView();if(M){setTimeout(()=>{const e=document.querySelector('.toast');e&&e.remove()},3500);M=''}save();return}
+ AC=ach();const nw=AC.A.filter(a=>a.ok&&!S.seen.includes(a.id));
+ if(nw.length){S.seen.push(...nw.map(a=>a.id));if(booted)M='🏅 '+x('Logro desbloqueado','Assoliment desbloquejat')+': '+nw.map(a=>a.i+' '+a.n[S.lang==='ca'?1:0]).join(', ')}
+ const V={sum:vSum,notes:vNotes,agenda:vAg,pau:vPau,prof:vProf}[S.v]||vSum;
+ const tabs=[['sum','🏠',x('Resumen','Resum')],['notes','📝',x('Notas','Notes')],['agenda','📅','Agenda'],['pau','🎓','PAU'],['prof','👤',x('Perfil','Perfil')]];
+ $('app').innerHTML=(M?`<div class=toast>${M}</div>`:'')+'<main>'+V()+'</main><nav>'+tabs.map(t=>`<button class="${S.v===t[0]?'on':''}" onclick="S.v='${t[0]}';S.sel=null;render();scrollTo(0,0)"><b>${t[1]}</b>${t[2]}</button>`).join('')+'</nav>';
+ if(M){setTimeout(()=>{const e=document.querySelector('.toast');e&&e.remove()},3500);M=''}
+ save()}
+render();initAuth();
+</script></body></html>
