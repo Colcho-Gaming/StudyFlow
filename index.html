@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>STUDYFLOW</title>
-<meta name="claude:search" content="StudyFlow es una aplicación para gestionar las notas de Bachillerato por trimestres, con medias ponderadas por peso, alertas de recuperación, simulador, agenda con calendario, logros con XP y calculadora PAU sobre 14. Funciona en móvil y ordenador, en castellano y catalán, con seis paletas y modo oscuro.">
+<meta name="description" content="StudyFlow: notas de Bachillerato por trimestres, medias ponderadas, agenda, PAU, logros y cuentas personales.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f1f2ff;--c:#fff;--tx:#1b1e3a;--mu:#666c92;--a:#8b5cf6;--b:#6366f1;--ln:#e3e5fa;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
@@ -37,8 +37,17 @@ textarea{width:100%;height:90px;background:var(--bg);color:var(--tx);border:1px 
 .badge.lk{filter:grayscale(1);opacity:.45}.badge:not(.lk){background:linear-gradient(135deg,color-mix(in srgb,var(--a) 22%,var(--c)),var(--c));animation:pop2 .6s ease}
 @keyframes pop2{0%{transform:scale(.7)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
 .av{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;flex:0 0 54px}
+body{overflow-x:hidden}
+.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(800px 520px at 12% 0,color-mix(in srgb,var(--a) 48%,transparent),transparent),radial-gradient(700px 520px at 100% 100%,color-mix(in srgb,var(--b) 48%,transparent),transparent),var(--bg)}
+.authc{width:100%;max-width:430px;background:color-mix(in srgb,var(--c) 92%,transparent);backdrop-filter:blur(16px);border:1px solid var(--ln);border-radius:28px;padding:24px 22px;box-shadow:0 24px 60px #3b2f9a33}
+.logo{font-size:27px;font-weight:800;text-align:center;letter-spacing:-.5px;background:linear-gradient(135deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.authc label{display:block;margin-top:10px}.authc input{margin-top:4px;padding:11px}
+.msg{border-radius:12px;padding:9px 12px;margin:10px 0;font-size:14px}.msg.e{background:#ef44441f;color:#ef4444}.msg.o{background:#10b9811f;color:#0f9d6e}
+.lnk{background:none;color:var(--a);padding:4px 2px;text-decoration:underline;font-size:14px}
+.spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--ln);border-top-color:var(--a);margin:14px auto;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 @media(min-width:900px){nav{top:0;right:auto;width:92px;flex-direction:column;justify-content:center;gap:10px;border-top:0;border-right:1px solid var(--ln)}main{margin-left:max(110px,calc(50% - 440px + 50px))}}
-</style></head><body><div id="app"></div>
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head><body><div id="app"></div>
 <script>
 const P={Lavender:['#8b5cf6','#6366f1'],Ocean:['#0ea5e9','#2563eb'],Crimson:['#ef4444','#be123c'],Emerald:['#10b981','#059669'],Sunset:['#f97316','#ec4899'],Arctic:['#67e8f9','#60a5fa']};
 const DS=['stats','prog','alerts','cards','events','tip','logros','rank'];
@@ -46,29 +55,152 @@ const mk=(n,i,c,k)=>({id:Math.random()*1e9|0,n,i,c,k,mode:'det',rm:'cont',dir:{}
 const CAT=[['Matemáticas aplicadas a las ciencias sociales','📊','#6366f1'],['Matemáticas aplicadas','🧮','#8b5cf6'],['Catalán','🗣️','#f59e0b'],['Castellano','📖','#ec4899'],['Inglés','🌍','#10b981'],['Historia','🏛️','#f97316'],['Física','⚛️','#0ea5e9'],['Filosofía','💭','#a855f7'],['Empresa','💼','#14b8a6'],['Economía','📈','#22c55e'],['MakerLab','🛠️','#ef4444'],['Tecnología','⚙️','#64748b'],['Dibujo Técnico','📐','#06b6d4'],['Educación Física','🏃','#84cc16']];
 const XCAT=[['Química','🧪','#f43f5e'],['Biología','🧬','#16a34a'],['Geografía','🗺️','#0ea5e9'],['Literatura universal','📚','#d946ef'],['Francés','🥖','#3b82f6'],['Latín','🏺','#a16207'],['Griego','🏛️','#0d9488'],['Historia del arte','🎨','#e11d48'],['Dibujo artístico','✏️','#f97316'],['TIC','💻','#0284c7'],['Psicología','🧠','#c026d3'],['Música','🎵','#db2777'],['Geología y ciencias ambientales','🌋','#65a30d'],['Cultura científica','🔭','#7c3aed'],['Religión','🕊️','#78716c']];
 /* === CONFIGURACIÓN PARA ALOJAR LA APP: pega aquí la URL y la clave PÚBLICA (anon) de tu proyecto Supabase === */
-const CFG={url:'',key:''};
+const CFG={url:'https://ztxpxguyvjmzdktvvwms.supabase.co',key:'sb_publishable_6anTnzFTa1Uc4WYHYUxPVg_m4rsg7kp'}
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const fd=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d)};
 const add=(s,n,u)=>{const d=fd(s);if(u==='m'){d.setDate(1);d.setMonth(d.getMonth()+n)}else d.setDate(d.getDate()+n*(u==='w'?7:1));return iso(d)};
-let S=null;try{S=JSON.parse(localStorage.getItem('sf'))}catch(e){}
-S=S||{lang:'es',d:matchMedia('(prefers-color-scheme:dark)').matches,pal:'Lavender',tri:1,v:'sum',sel:null,w:[25,35,40],
-subs:CAT.map(c=>mk(c[0],c[1],c[2],1)),
-ev:[],tg:[],pau:{b:'',f:'',a:'',pa:'0.2',c:'',pc:'0.1'}};
+function defState(){let ui={};try{ui=JSON.parse(localStorage.getItem('sf_ui'))||{}}catch(e){}
+ return{lang:ui.lang||(/^ca/i.test(navigator.language||'')?'ca':'es'),d:ui.d!=null?ui.d:matchMedia('(prefers-color-scheme:dark)').matches,pal:P[ui.pal]?ui.pal:'Lavender',tri:1,v:'sum',sel:null,w:[25,35,40],defM:true,noMat:true,
+ subs:CAT.map(c=>mk(c[0],c[1],c[2],1)),ev:[],tg:[],pau:{b:'',f:'',a:'',pa:'0.2',c:'',pc:'0.1'}}}
+let S=defState();
 function fix(){S.cur=S.cur||{t:1,k:1};S.cw=S.cw||[50,50];S.seen=S.seen||[];S.sim=S.sim||{g:'',p:''};S.user=S.user||'';S.av=S.av||'m';S.pt=S.pt||'calc';
  S.pau=Object.assign({via:'bach',yr:2027,cv:'',cc:'',un:'',gr:'',n1:'',n2:''},S.pau);if(!S.defM){const old=['matemáticas ii','lengua','inglés','historia','física','filosofía'],has=q=>q.ev.length||Object.values(q.dir).some(v=>v!=='')||Object.values(q.rec).some(v=>v!=='');
  S.subs=S.subs.filter(q=>q.tr||!(old.includes(q.n.toLowerCase())&&!has(q)));
  CAT.forEach(c=>{if(!S.subs.some(q=>q.n.toLowerCase()===c[0].toLowerCase()))S.subs.push(mk(c[0],c[1],c[2],1))});S.defM=true}
  if(!S.noMat){S.subs=S.subs.filter(q=>!['matemáticas i','matemáticas ii'].includes(q.n.toLowerCase()));if(S.sel&&!S.subs.some(q=>q.id==S.sel))S.sel=null;S.noMat=true}
- S.ext=Object.assign({gc:false,sb:!!CFG.url},S.ext);S.tr=!!S.tr;S.trw=S.trw||0;if(S.tr&&!S.subs.some(s=>s.tr)){const t=mk('Treball de recerca','📑','#14b8a6',2);t.tr=true;S.subs.push(t)}S.dash=S.dash||[];DS.forEach(k=>S.dash.includes(k)||S.dash.push(k));S.hide=S.hide||{};S.ad=S.ad||iso(new Date())}
+ S.ext=Object.assign({gc:false},S.ext);delete S.ext.sb;delete S.sync;S.tr=!!S.tr;S.trw=S.trw||0;if(S.tr&&!S.subs.some(s=>s.tr)){const t=mk('Treball de recerca','📑','#14b8a6',2);t.tr=true;S.subs.push(t)}S.dash=S.dash||[];DS.forEach(k=>S.dash.includes(k)||S.dash.push(k));S.hide=S.hide||{};S.ad=S.ad||iso(new Date())}
 fix();
-let RC=false,M='',AC=[],CL=null,CS='',tm=null,tm2=null,quiet=false,booted=false;
+let M='',AC=[],tm=null,quiet=false,booted=false,SB=null,U=null,booting=true,REV=0,busy=false,again=false,SY='',SE='',LS=0,lastSig='',REC=false;
+let AU={mode:'in',err:'',ok:'',busy:false,email:'',name:'',bad:'',unconf:false};
+const UIK=['v','sel','tri','av','ad','pt','cd','sim','trc'];
+const sig=()=>JSON.stringify(S,function(k,v){return this===S&&UIK.includes(k)?undefined:v});
 let X={};try{X=JSON.parse(localStorage.getItem('sfx'))||{}}catch(e){}
 const sx=()=>{try{localStorage.setItem('sfx',JSON.stringify(X))}catch(e){}};
-const save=()=>{if(!quiet&&booted)S.ts=Date.now();try{localStorage.setItem('sf',JSON.stringify(S))}catch(e){}if(CL&&CL.ok&&S.sync&&!quiet&&booted){clearTimeout(tm);tm=setTimeout(push,1500)}if(X.sbTok&&S.ext&&S.ext.sb&&!quiet&&booted){clearTimeout(tm2);tm2=setTimeout(sbPush,2000)}};
-async function initCloud(){try{if(!window.claude)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();CL={ref:db.collection('data/users/'+id).doc('studyflow'),ok:false};if(S.sync)await pull();quiet=true;render();quiet=false}catch(e){}}
-async function pull(){try{const sn=await CL.ref.get();if(sn.exists){const d=sn.data();if(d.ts>(S.ts||0)){S=JSON.parse(d.json);S.sync=true;fix();CL.ok=true;CS='ok';quiet=true;render();quiet=false;return}CL.ok=true;await push()}else if(!(sn.metadata&&sn.metadata.fromCache)){CL.ok=true;await push()}}catch(e){CS='err'}}
-async function push(){if(!CL||!CL.ok||!S.sync)return;try{await CL.ref.set({json:JSON.stringify(S),ts:S.ts||Date.now()});CS='ok'}catch(e){CS='err'}quiet=true;render();quiet=false}
-async function login(){if(!CL)await initCloud();if(!CL)return toast(x('No hay sesión de Claude disponible ahora','No hi ha sessió de Claude disponible ara'));S.sync=true;await pull();toast(x('Sincronización activada','Sincronització activada'))}
+const rq=()=>{quiet=true;try{render()}finally{quiet=false}};
+/* Guardado: copia local separada por usuario + sincronización con Supabase (solo si los datos cambian) */
+const save=()=>{
+ try{localStorage.setItem('sf_ui',JSON.stringify({lang:S.lang,d:S.d,pal:S.pal}))}catch(e){}
+ if(!U||!booted||quiet)return;
+ if(sig()!==lastSig){S.ts=Date.now();lastSig=sig();SY='saving';clearTimeout(tm);tm=setTimeout(push,1200)}
+ try{localStorage.setItem('sfu_'+U.id,JSON.stringify(S))}catch(e){}};
+function adopt(d,rev,msg){const keep={};UIK.forEach(k=>keep[k]=S[k]);S=d;Object.assign(S,keep);fix();REV=rev;lastSig=sig();
+ try{localStorage.setItem('sfu_'+U.id,JSON.stringify(S))}catch(e){}SY='ok';LS=Date.now();rq();if(msg)toast(msg)}
+async function push(){if(!U||!booted)return;if(busy){again=true;return}busy=true;clearTimeout(tm);
+ try{const rev=S.ts||Date.now();S.ts=rev;const body={data:S,rev,updated_at:new Date().toISOString()};
+  const r=await SB.from('studyflow_data').update(body).eq('user_id',U.id).eq('rev',REV).select('rev');
+  if(r.error)throw r.error;
+  if(r.data.length)REV=rev;
+  else{const c=await SB.from('studyflow_data').select('rev,data').eq('user_id',U.id).maybeSingle();if(c.error)throw c.error;
+   if(!c.data){const i=await SB.from('studyflow_data').insert(Object.assign({user_id:U.id},body));if(i.error)throw i.error;REV=rev}
+   else if(c.data.rev>=rev)adopt(c.data.data,c.data.rev,x('Se han cargado datos más recientes de otro dispositivo','S’han carregat dades més recents d’un altre dispositiu'));
+   else{const u=await SB.from('studyflow_data').update(body).eq('user_id',U.id).eq('rev',c.data.rev).select('rev');if(u.error)throw u.error;if(u.data.length)REV=rev;else again=true}}
+  SY=again?'saving':'ok';LS=Date.now();SE=''}
+ catch(e){SY=navigator.onLine===false?'offline':'err';SE=aerr(e)}
+ busy=false;if(again){again=false;push()}else rq()}
+async function checkRemote(){if(!U||!booted||busy||SY==='saving')return;
+ try{const r=await SB.from('studyflow_data').select('rev').eq('user_id',U.id).maybeSingle();
+  if(r.data&&r.data.rev>REV){const f2=await SB.from('studyflow_data').select('data,rev').eq('user_id',U.id).single();
+   if(!f2.error&&f2.data.rev>REV&&!(S.ts>f2.data.rev))adopt(f2.data.data,f2.data.rev,x('Datos actualizados desde otro dispositivo','Dades actualitzades des d’un altre dispositiu'))}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkRemote();else if(SY==='saving'){clearTimeout(tm);push()}});
+setInterval(checkRemote,60000);
+window.addEventListener('online',()=>{if(U&&(SY==='offline'||SY==='err'))push()});
+/* ---- errores de autenticación traducidos ---- */
+const aerr=e=>{const m=String(e&&e.message||e||'');
+ const T=[[/invalid login/i,'Correo o contraseña incorrectos','Correu o contrasenya incorrectes'],
+ [/not confirmed/i,'Aún no has confirmado tu correo. Revisa tu bandeja de entrada (y el spam).','Encara no has confirmat el correu. Revisa la safata d’entrada (i el correu brossa).'],
+ [/already registered|already been registered/i,'Ese correo ya tiene una cuenta','Aquest correu ja té un compte'],
+ [/password should be|at least \d+ char|weak/i,'La contraseña es demasiado débil (mínimo 8 caracteres)','La contrasenya és massa dèbil (mínim 8 caràcters)'],
+ [/same password|different from the old/i,'La nueva contraseña debe ser distinta de la anterior','La nova contrasenya ha de ser diferent de l’anterior'],
+ [/rate limit|too many|security purposes/i,'Demasiados intentos. Espera unos minutos y vuelve a probar.','Massa intents. Espera uns minuts i torna-ho a provar.'],
+ [/expired|invalid.*(token|link)|otp/i,'El enlace ha caducado o ya se usó. Solicita uno nuevo.','L’enllaç ha caducat o ja s’ha fet servir. Sol·licita’n un de nou.'],
+ [/studyflow_data|schema cache|relation .* does not exist/i,'No se encuentra la tabla studyflow_data: ejecuta el SQL en Supabase.','No es troba la taula studyflow_data: executa l’SQL a Supabase.'],
+ [/fetch|network|Load failed/i,'Sin conexión con el servidor','Sense connexió amb el servidor']];
+ const t=T.find(a=>a[0].test(m));return t?x(t[1],t[2]):m};
+const EM=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function aset(m,e,o){AU.mode=m||AU.mode;AU.err=e||'';AU.ok=o||'';AU.busy=false;AU.unconf=false;render()}
+const redir=()=>location.origin+location.pathname;
+async function doIn(ev){ev.preventDefault();const em=$('ae').value.trim(),pw=$('ap').value;AU.email=em;
+ if(!EM.test(em))return aset('in',x('Escribe un correo válido','Escriu un correu vàlid'));
+ if(!pw)return aset('in',x('Escribe tu contraseña','Escriu la teva contrasenya'));
+ AU.busy=true;AU.err='';AU.ok='';render();
+ const r=await SB.auth.signInWithPassword({email:em,password:pw});
+ if(r.error){AU.busy=false;AU.err=aerr(r.error);AU.unconf=/not confirmed/i.test(r.error.message);render()}}
+async function doUp(ev){ev.preventDefault();const nm=$('an').value.trim(),em=$('ae').value.trim(),pw=$('ap').value,p2=$('ap2').value;AU.email=em;AU.name=nm;
+ if(nm.length<2||nm.length>30)return aset('up',x('El nombre debe tener entre 2 y 30 caracteres','El nom ha de tenir entre 2 i 30 caràcters'));
+ if(!EM.test(em))return aset('up',x('Escribe un correo válido','Escriu un correu vàlid'));
+ if(pw.length<8)return aset('up',x('La contraseña debe tener al menos 8 caracteres','La contrasenya ha de tenir almenys 8 caràcters'));
+ if(pw!==p2)return aset('up',x('Las contraseñas no coinciden','Les contrasenyes no coincideixen'));
+ AU.busy=true;AU.err='';render();
+ const r=await SB.auth.signUp({email:em,password:pw,options:{data:{username:nm},emailRedirectTo:redir()}});
+ if(r.error)return aset('up',aerr(r.error));
+ if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0)return aset('up',x('Ese correo ya tiene una cuenta. Inicia sesión o recupera la contraseña.','Aquest correu ja té un compte. Inicia sessió o recupera la contrasenya.'));
+ if(r.data.session)return;
+ aset('in','',x('Cuenta creada. Te hemos enviado un correo: pulsa el enlace para confirmarla y después inicia sesión.','Compte creat. T’hem enviat un correu: prem l’enllaç per confirmar-lo i després inicia sessió.'))}
+async function doRec(ev){ev.preventDefault();const em=$('ae').value.trim();AU.email=em;
+ if(!EM.test(em))return aset('rec',x('Escribe un correo válido','Escriu un correu vàlid'));
+ AU.busy=true;render();const r=await SB.auth.resetPasswordForEmail(em,{redirectTo:redir()});
+ if(r.error)return aset('rec',aerr(r.error));
+ aset('in','',x('Si ese correo tiene cuenta, recibirás un enlace para cambiar la contraseña.','Si aquest correu té compte, rebràs un enllaç per canviar la contrasenya.'))}
+async function doNew(ev){ev.preventDefault();const pw=$('ap').value,p2=$('ap2').value;
+ if(pw.length<8)return aset('new',x('La contraseña debe tener al menos 8 caracteres','La contrasenya ha de tenir almenys 8 caràcters'));
+ if(pw!==p2)return aset('new',x('Las contraseñas no coinciden','Les contrasenyes no coincideixen'));
+ AU.busy=true;render();const r=await SB.auth.updateUser({password:pw});
+ if(r.error)return aset('new',aerr(r.error));
+ REC=false;AU.mode='in';AU.busy=false;startUser(r.data.user)}
+async function doResend(){const r=await SB.auth.resend({type:'signup',email:AU.email,options:{emailRedirectTo:redir()}});
+ if(r.error)return aset('in',aerr(r.error));aset('in','',x('Te hemos reenviado el correo de confirmación.','T’hem reenviat el correu de confirmació.'))}
+async function logout(){
+ if(SY==='saving'||busy){clearTimeout(tm);await push()}
+ if(SY==='err'&&!confirm(x('No se han podido guardar los últimos cambios en la nube (siguen guardados en este dispositivo). ¿Cerrar sesión igualmente?','No s’han pogut desar els últims canvis al núvol (continuen desats en aquest dispositiu). Tancar sessió igualment?')))return;
+ X.gcTok='';sx();U=null;booted=false;try{await SB.auth.signOut()}catch(e){}
+ S=defState();fix();AU={mode:'in',err:'',ok:'',busy:false,email:'',name:'',bad:'',unconf:false};render()}
+async function startUser(user){
+ U=user;booting=true;booted=false;render();
+ try{
+  let L=null;try{L=JSON.parse(localStorage.getItem('sfu_'+U.id))}catch(e){}
+  const r=await SB.from('studyflow_data').select('data,rev').eq('user_id',U.id).maybeSingle();
+  if(r.error)throw r.error;
+  const row=r.data,nm=(U.user_metadata&&U.user_metadata.username)||'';let st,p0=false;
+  if(row&&L){if((L.ts||0)>row.rev){st=L;p0=true}else st=row.data;REV=row.rev}
+  else if(row){st=row.data;REV=row.rev}
+  else if(L){st=L;p0=true;REV=0}
+  else{st=defState();st.user=nm;REV=0;p0=true;
+   const old=localStorage.getItem('sf');
+   if(old&&!localStorage.getItem('sfm_'+U.id)&&!localStorage.getItem('sfm_done')){try{localStorage.setItem('sfm_'+U.id,'1')}catch(e){}
+    try{const o=JSON.parse(old);if(o&&o.subs&&confirm(x('Hemos encontrado un expediente guardado en este dispositivo (versión anterior de STUDYFLOW). ¿Quieres importarlo a esta cuenta nueva?','Hem trobat un expedient desat en aquest dispositiu (versió anterior d’STUDYFLOW). Vols importar-lo a aquest compte nou?'))){st=o;st.user=st.user||nm;try{localStorage.setItem('sfm_done','1')}catch(e){}}}catch(e){}}}
+  S=st;fix();if(!S.user)S.user=nm;if(!S.ts)S.ts=Date.now();
+  lastSig=sig();booted=true;booting=false;SY=p0?'saving':'ok';LS=Date.now();render();if(p0)push();
+ }catch(e){booting=false;U=null;booted=false;AU.mode='in';AU.err=aerr(e);try{await SB.auth.signOut()}catch(_){}render()}}
+function initAuth(){
+ const hq=new URLSearchParams(location.hash.replace(/^#/,''));REC=hq.get('type')==='recovery';
+ const he=hq.get('error_description');if(he)AU.err=aerr({message:he.replace(/\+/g,' ')});
+ let bad='';
+ if(!CFG.url||!CFG.key)bad='cfg';else if(!window.supabase)bad='lib';
+ else{try{const pl=JSON.parse(atob(CFG.key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(pl.role==='service_role')bad='secret'}catch(e){}if(/^sb_secret_/.test(CFG.key))bad='secret'}
+ if(bad){AU.bad=bad;booting=false;render();return}
+ SB=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ SB.auth.onAuthStateChange((ev,ses)=>{
+  if(ev==='INITIAL_SESSION'){if(ses&&!REC)setTimeout(()=>startUser(ses.user),0);else{booting=false;if(REC&&ses)AU.mode='new';render()}return}
+  if(ev==='PASSWORD_RECOVERY'||(ev==='SIGNED_IN'&&REC)){REC=true;AU.mode='new';booting=false;render();return}
+  if(ev==='SIGNED_IN'&&ses&&!REC){if(!U||U.id!==ses.user.id)setTimeout(()=>startUser(ses.user),0);return}
+  if(ev==='SIGNED_OUT'){if(U){U=null;booted=false;S=defState();fix()}booting=false;render()}})}
+function authView(){
+ const btn=(l,on,w)=>`<button class=gh style="flex:0 0 auto;padding:6px 10px;${w?'font-weight:700':''}" onclick="${on}">${l}</button>`;
+ const top=`<div class=row style="justify-content:flex-end;gap:6px;flex-wrap:nowrap;margin-bottom:6px">${btn('ES',"S.lang='es';render()",S.lang==='es')}${btn('CA',"S.lang='ca';render()",S.lang==='ca')}${btn(S.d?'☀️':'🌙','S.d=!S.d;render()')}</div><div class=logo>🎓 STUDYFLOW</div><div class=mu style="text-align:center;margin:2px 0 12px">${x('Tus estudios de Bachillerato y la PAU, en un solo sitio','Els teus estudis de Batxillerat i la PAU, en un sol lloc')}</div>`;
+ const msg=(AU.err?`<div class="msg e">${esc(AU.err)}</div>`:'')+(AU.ok?`<div class="msg o">${esc(AU.ok)}</div>`:'');
+ const dis=AU.busy?'disabled':'';
+ const lab=(id,l,t,v,ac)=>`<label><span class=mu>${l}</span><input id=${id} type=${t} value="${esc(v||'')}" autocomplete="${ac}" required></label>`;
+ const sub=l=>`<button class=pri style="width:100%;margin-top:16px;padding:12px" ${dis}>${AU.busy?'…':l}</button>`;
+ let body='';
+ if(AU.bad){const m={cfg:['Falta configurar Supabase: abre index.html y pega la URL y la clave pública en la línea CFG.','Falta configurar Supabase: obre index.html i enganxa la URL i la clau pública a la línia CFG.'],lib:['No se pudo cargar la librería de Supabase. Revisa tu conexión y recarga.','No s’ha pogut carregar la llibreria de Supabase. Revisa la connexió i recarrega.'],secret:['⛔ Has pegado una clave secreta (service_role). Usa solo la clave pública (anon/publishable).','⛔ Has enganxat una clau secreta (service_role). Fes servir només la clau pública (anon/publishable).']}[AU.bad];body=`<div class="msg e">${x(m[0],m[1])}</div>`}
+ else if(booting)body=`<div style="text-align:center"><div class=spin></div>${x('Cargando tu expediente…','Carregant el teu expedient…')}</div>`;
+ else{
+  const tabs=AU.mode==='in'||AU.mode==='up'?`<div class=seg><button class="${AU.mode==='in'?'on':''}" onclick="aset('in')">${x('Iniciar sesión','Iniciar sessió')}</button><button class="${AU.mode==='up'?'on':''}" onclick="aset('up')">${x('Crear cuenta','Crear compte')}</button></div>`:'';
+  if(AU.mode==='in')body=`${tabs}${msg}<form onsubmit="doIn(event)">${lab('ae',x('Correo electrónico','Correu electrònic'),'email',AU.email,'email')}${lab('ap',x('Contraseña','Contrasenya'),'password','','current-password')}${sub(x('Entrar','Entrar'))}</form><div class=row style="justify-content:space-between;margin-top:8px"><button class=lnk style="flex:0 0 auto" onclick="aset('rec')">${x('¿Has olvidado la contraseña?','Has oblidat la contrasenya?')}</button><button class=lnk style="flex:0 0 auto" onclick="aset('up')">${x('Crear cuenta','Crear compte')}</button></div>${AU.unconf?`<button class=lnk onclick="doResend()">${x('Reenviar correo de confirmación','Reenviar correu de confirmació')}</button>`:''}`;
+  else if(AU.mode==='up')body=`${tabs}${msg}<form onsubmit="doUp(event)">${lab('an',x('Nombre de usuario','Nom d’usuari'),'text',AU.name,'nickname')}${lab('ae',x('Correo electrónico','Correu electrònic'),'email',AU.email,'email')}${lab('ap',x('Contraseña (mín. 8 caracteres)','Contrasenya (mín. 8 caràcters)'),'password','','new-password')}${lab('ap2',x('Repetir contraseña','Repetir contrasenya'),'password','','new-password')}${sub(x('Crear cuenta','Crear compte'))}</form><div class=mu style="margin-top:10px;text-align:center">${x('Recibirás un correo para confirmar tu cuenta.','Rebràs un correu per confirmar el teu compte.')}</div>`;
+  else if(AU.mode==='rec')body=`<b>${x('Recuperar contraseña','Recuperar contrasenya')}</b><div class=mu>${x('Te enviaremos un enlace para elegir una nueva contraseña.','T’enviarem un enllaç per triar una nova contrasenya.')}</div>${msg}<form onsubmit="doRec(event)">${lab('ae',x('Correo electrónico','Correu electrònic'),'email',AU.email,'email')}${sub(x('Enviar enlace','Enviar enllaç'))}</form><button class=lnk onclick="aset('in')">← ${x('Volver','Tornar')}</button>`;
+  else body=`<b>${x('Elige tu nueva contraseña','Tria la teva nova contrasenya')}</b>${msg}<form onsubmit="doNew(event)">${lab('ap',x('Nueva contraseña (mín. 8 caracteres)','Nova contrasenya (mín. 8 caràcters)'),'password','','new-password')}${lab('ap2',x('Repetir contraseña','Repetir contrasenya'),'password','','new-password')}${sub(x('Guardar contraseña','Desar contrasenya'))}</form>`}
+ return `<div class=auth><div class=authc>${top}${body}</div></div>`}
 const $=i=>document.getElementById(i),gs=i=>S.subs.find(s=>s.id==i);
 const x=(a,b)=>S.lang==='ca'?b:a;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -245,8 +377,15 @@ function vPau(){const p=S.pau,pt=S.pt,B=num(p.b),F=num(p.f),cf=p.via==='cfgs';
  ${S.tg.map(g=>{const c=num(g.c);return `<div class="card row" style="margin-top:8px"><div style="flex:3 1 150px"><b>${esc(g.n)}</b><div class=mu>${x('Corte','Tall')} ${esc(g.c)} (${esc(g.y)})</div>${+g.y!==p.yr-1&&+g.y!==p.yr?`<div class=mu style="color:#f59e0b">⚠️ ${x('Referencia de '+esc(g.y)+'; para tu PAU '+p.yr+' usa la del '+(p.yr-1)+' o la más reciente','Referència de '+esc(g.y)+'; per a la teva PAU '+p.yr+' usa la del '+(p.yr-1)+' o la més recent')}</div>`:''}</div><div class="${res!=null&&c!=null?(res>=c?'ok':'ko'):''}">${res!=null&&c!=null?(res>=c?'✅ '+x('Alcanzas','Arribes'):'❌ −'+f(c-res)):'—'}</div><button onclick="S.tg=S.tg.filter(q=>q.id!=${g.id});render()">🗑️</button></div>`}).join('')}`;
  return `<h1>PAU</h1><div class=row style="margin:-6px 0 6px"><span style="flex:3 1 140px">🗓️ ${x('Año en que haré la PAU','Any en què faré la PAU')}</span><select style="flex:1 1 90px" onchange="S.pau.yr=+this.value;render()">${[2026,2027,2028,2029,2030].map(y=>`<option ${p.yr==y?'selected':''}>${y}</option>`).join('')}</select></div>${tabs}${body}`}
 
-function acc(){return `<div class=card><div class=row style="flex-wrap:nowrap"><div class=av style="flex:0 0 54px">${esc((S.user||'?')[0].toUpperCase())}</div><div><span class=mu>${x('Nombre de usuario','Nom d’usuari')}</span><input value="${esc(S.user)}" placeholder="${x('Tu nombre','El teu nom')}" onchange="S.user=this.value.trim();render()"></div></div>
- <div class=mu style="margin:8px 0">${CL?(S.sync?(CS==='ok'?x('☁️ Sincronizado con tu cuenta de Claude','☁️ Sincronitzat amb el teu compte de Claude'):CS==='err'?x('⚠️ No se pudo guardar en la nube','⚠️ No s’ha pogut desar al núvol'):x('☁️ Sincronización activa','☁️ Sincronització activa')):x('Sesión de Claude detectada. Sincronización desactivada.','Sessió de Claude detectada. Sincronització desactivada.')):x('Sin sesión: tus datos solo están en este navegador.','Sense sessió: les teves dades només són en aquest navegador.')}</div>${S.sync?`<button class=gh onclick="S.sync=false;render()">${x('Dejar de sincronizar','Deixar de sincronitzar')}</button>`:`<button class=pri onclick="login()">🔐 ${x('Iniciar sesión y sincronizar','Iniciar sessió i sincronitzar')}</button>`}<div class=mu style="margin-top:8px">${x('Se inicia sesión con tu cuenta de claude.ai y tus datos se guardan en privado entre tus dispositivos.','S’inicia sessió amb el teu compte de claude.ai i les dades es desen en privat entre els teus dispositius.')}</div></div>`}
+function impOld(){let o=null;try{o=JSON.parse(localStorage.getItem('sf'))}catch(e){}
+ if(!o||!o.subs)return toast(x('No hay datos antiguos en este dispositivo','No hi ha dades antigues en aquest dispositiu'));
+ if(!confirm(x('Esto REEMPLAZARÁ los datos actuales de tu cuenta por el expediente antiguo guardado en este dispositivo. ¿Continuar?','Això SUBSTITUIRÀ les dades actuals del teu compte pel expedient antic desat en aquest dispositiu. Continuar?')))return;
+ const nm=S.user;try{localStorage.setItem('sfm_done','1')}catch(e){}S=o;fix();S.user=S.user||nm;S.v='prof';render();toast(x('Expediente antiguo importado a tu cuenta','Expedient antic importat al teu compte'))}
+function acc(){const st=SY==='saving'||busy?x('⏳ Guardando…','⏳ Desant…'):SY==='err'?x('⚠️ No se pudo guardar en la nube: ','⚠️ No s’ha pogut desar al núvol: ')+esc(SE):SY==='offline'?x('📴 Sin conexión: guardado en este dispositivo, se sincronizará al volver','📴 Sense connexió: desat en aquest dispositiu, es sincronitzarà en tornar'):x('☁️ Sincronizado con tu cuenta','☁️ Sincronitzat amb el teu compte')+(LS?' · '+new Date(LS).toLocaleTimeString(S.lang==='ca'?'ca':'es',{hour:'2-digit',minute:'2-digit'}):'');
+ let leg=false;try{const o=JSON.parse(localStorage.getItem('sf'));leg=!!(o&&o.subs)&&!localStorage.getItem('sfm_done')}catch(e){}
+ return `<div class=card><div class=row style="flex-wrap:nowrap"><div class=av style="flex:0 0 54px">${esc((S.user||(U&&U.email)||'?')[0].toUpperCase())}</div><div><span class=mu>${x('Nombre de usuario','Nom d’usuari')}</span><input value="${esc(S.user)}" placeholder="${x('Tu nombre','El teu nom')}" onchange="S.user=this.value.trim();render()"></div></div>
+ <div style="margin-top:10px"><span class=mu>${x('Correo electrónico','Correu electrònic')}</span><div><b>${esc(U?U.email:'')}</b></div></div><div class=mu style="margin:8px 0">${st}</div>
+ <div class=row><button class=gh onclick="logout()">🚪 ${x('Cerrar sesión','Tancar sessió')}</button>${leg?`<button class=gh onclick="impOld()">📥 ${x('Importar datos antiguos de este dispositivo','Importar dades antigues d’aquest dispositiu')}</button>`:''}</div></div>`}
 function lgFull(){const a=AC,lv=Math.floor(a.xp/100)+1,l=S.lang==='ca'?1:0,t=S.subs.length;
  return `<div class=card><div class=row><div><span class=mu>${x('Nivel','Nivell')}</span><div class=big>${lv}</div></div><div style="flex:3 1 160px"><span class=mu>⚡ ${a.xp} XP</span><div class=bar style="background:var(--ln)"><i style="width:${a.xp%100}%;background:linear-gradient(90deg,var(--a),var(--b))"></i></div><span class=mu>${100-a.xp%100} XP ${x('para el siguiente nivel','per al següent nivell')}</span></div></div>
  <div class=mu style="margin-top:8px">📊 ${x('Estadísticas','Estadístiques')}: ${t} ${x('asignaturas','assignatures')} · ${a.n} ${x('notas','notes')} · ${x('Bachillerato','Batxillerat')} ${f(bach()&&bach().v)}</div></div>
@@ -266,32 +405,10 @@ function vProf(){return `<h1>${x('Perfil y ajustes','Perfil i ajustos')}</h1>${a
  <h2>${x('Pesos en la nota de Bachillerato','Pesos a la nota de Batxillerat')}</h2><div class="card row">${(S.tr?[...S.cw,S.trw]:S.cw).map((w,i)=>`<div><span class=mu>${i<2?(i+1)+'.º Bach.':'Treball de recerca'}</span><input type=number id=cw${i} value=${w}></div>`).join('')}<button class=pri onclick="setCW()">${x('Guardar','Desar')}</button></div>
  <h2>🧩 ${x('Extensiones','Extensions')}</h2>${ext()}
  <h2>${x('Copia de seguridad','Còpia de seguretat')}</h2><div class=card><textarea id=bk>${esc(JSON.stringify(S))}</textarea><div class=row style="margin-top:8px"><button class=gh onclick="$('bk').select();document.execCommand('copy');toast('${x('Copiado','Copiat')}')">${x('Copiar datos','Copiar dades')}</button><button class=pri onclick="imp()">${x('Importar pegado','Importar enganxat')}</button></div></div>
- <div class="al" style="margin-top:12px">ℹ️ ${x('Sin sincronizar, tus datos viven solo en este navegador. Google Calendar y Claude API aún no están conectados.','Sense sincronitzar, les teves dades viuen només en aquest navegador. Google Calendar i Claude API encara no estan connectats.')}</div>`}
+ <div class="al" style="margin-top:12px">ℹ️ ${x('Tus datos se guardan solos en tu cuenta y en este dispositivo. El Profesor IA usa reglas basadas en tus notas, sin modelo de IA conectado.','Les teves dades es desen soles al teu compte i en aquest dispositiu. El Professor IA fa servir regles basades en les teves notes, sense model d’IA connectat.')}</div>`}
 
 /* ---------- EXTENSIONES: Google Calendar ---------- */
-const netErr=e=>/fetch|network|Load failed/i.test(e.message)?x('Conexión bloqueada: esta página publicada no puede contactar con servicios externos. Descarga la app y alójala por tu cuenta.','Connexió bloquejada: aquesta pàgina publicada no pot contactar amb serveis externs. Descarrega l’app i allotja-la pel teu compte.'):e.message;
-const U=()=>X.sbUrl||CFG.url,K=()=>X.sbKey||CFG.key;
-async function sbq(path,opt={},auth=true,retry=true){
- const h={apikey:K(),'Content-Type':'application/json'};if(auth&&X.sbTok)h.Authorization='Bearer '+X.sbTok;
- const o=Object.assign({},opt);o.headers=Object.assign(h,opt.headers||{});
- const r=await fetch(U().replace(/\/$/,'')+path,o),t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
- if(!r.ok){if(auth&&retry&&X.sbRt&&(r.status===401||/JWT/i.test(t))){await sbRef();return sbq(path,opt,auth,false)}throw new Error((j&&(j.msg||j.error_description||j.message))||'Supabase '+r.status)}
- return j}
-async function sbRef(){const j=await sbq('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:X.sbRt})},false);X.sbTok=j.access_token;X.sbRt=j.refresh_token;sx()}
-async function sbAuth(mode){try{
- const em=$('sbe').value.trim(),pw=$('sbp')?$('sbp').value:'';X.sbEmail=em;sx();
- if(!/^https:\/\//.test(U()||'')||!K())return toast(x('Falta configurar Supabase (URL y anon key)','Falta configurar Supabase (URL i anon key)'));
- if(!em)return toast(x('Escribe tu email','Escriu el teu email'));
- if(mode==='rec'){await sbq('/auth/v1/recover',{method:'POST',body:JSON.stringify({email:em})},false);return toast(x('Si el email existe, recibirás un enlace para cambiar la contraseña','Si l’email existeix, rebràs un enllaç per canviar la contrasenya'))}
- if(pw.length<6)return toast(x('La contraseña debe tener al menos 6 caracteres','La contrasenya ha de tenir almenys 6 caràcters'));
- const j=await sbq(mode==='up'?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:em,password:pw})},false);
- if(j&&j.access_token){X.sbTok=j.access_token;X.sbRt=j.refresh_token;X.sbUid=j.user.id;sx();await sbSync();toast(x('Sesión iniciada','Sessió iniciada'))}
- else toast(x('Cuenta creada: confirma tu email y luego pulsa Entrar','Compte creat: confirma el teu email i després prem Entrar'))
-}catch(e){toast(netErr(e))}}
-async function sbNewPw(){try{const pw=$('sbn').value;if(pw.length<6)return toast(x('Mínimo 6 caracteres','Mínim 6 caràcters'));const j=await sbq('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:pw})});X.sbUid=j.id;X.sbEmail=j.email;sx();RC=false;await sbSync();toast(x('Contraseña cambiada y sesión iniciada','Contrasenya canviada i sessió iniciada'))}catch(e){toast(netErr(e))}}
-async function sbSync(){const r=await sbq('/rest/v1/studyflow_data?select=data,ts&user_id=eq.'+X.sbUid),row=r&&r[0];
- if(row&&row.ts>(S.ts||0)){S=JSON.parse(row.data);fix();quiet=true;render();quiet=false}else await sbPush()}
-async function sbPush(){try{await sbq('/rest/v1/studyflow_data',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify([{user_id:X.sbUid,data:JSON.stringify(S),ts:S.ts||Date.now()}])});X.sbS='ok'}catch(e){X.sbS='err';X.sbE=e.message}}
+const netErr=e=>/fetch|network|Load failed/i.test(e.message)?x('Sin conexión con Google. Comprueba tu conexión.','Sense connexió amb Google. Comprova la teva connexió.'):e.message;
 function gcLoad(){return new Promise((ok,ko)=>{if(window.google&&google.accounts)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>ko(new Error('Failed to fetch'));document.head.appendChild(s)})}
 async function gcConnect(){try{if(!X.gcId)return toast(x('Falta el Client ID de Google','Falta el Client ID de Google'));await gcLoad();
  google.accounts.oauth2.initTokenClient({client_id:X.gcId,scope:'https://www.googleapis.com/auth/calendar.events',callback:r=>{if(r.access_token){X.gcTok=r.access_token;X.gcExp=Date.now()+(r.expires_in-60)*1000;sx();toast(x('Google Calendar conectado','Google Calendar connectat'))}else toast(x('No se concedió el permiso','No s’ha concedit el permís'))}}).requestAccessToken()}catch(e){toast(netErr(e))}}
@@ -301,18 +418,9 @@ async function gcImport(){try{const a=new Date().toISOString(),b=new Date(Date.n
  (j.items||[]).forEach(e=>{const d=((e.start&&(e.start.date||e.start.dateTime))||'').slice(0,10);if(!d||S.ev.some(q=>q.gid===e.id))return;S.ev.push({id:Math.random()*1e9|0,n:e.summary||x('(sin título)','(sense títol)'),d,k:x('Evento','Esdeveniment'),s:0,done:false,gid:e.id});n++});
  toast(n+x(' eventos importados',' esdeveniments importats'))}catch(e){toast(netErr(e))}}
 async function gcExport(){try{let n=0;for(const e of S.ev.filter(q=>!q.gid)){const r=await gcq('/calendars/primary/events',{method:'POST',body:JSON.stringify({summary:e.n+' ('+e.k+')',start:{date:e.d},end:{date:add(e.d,1,'d')}})});e.gid=r.id;n++}toast(n+x(' eventos enviados',' esdeveniments enviats'))}catch(e){toast(netErr(e))}}
-async function dl(){try{const d=await claude.use('downloads');if(!d)throw 0;const c=document.documentElement.cloneNode(true);c.querySelector('#app').innerHTML='';await d.save({filename:'studyflow.html',data:'<!DOCTYPE html>\n'+c.outerHTML})}catch(e){toast(x('Descarga no disponible aquí','Descàrrega no disponible aquí'))}}
-function ext(){const e=S.ext,sbOn=!!X.sbTok,sql='create table studyflow_data(user_id uuid primary key references auth.users on delete cascade, data text not null, ts bigint not null);\nalter table studyflow_data enable row level security;\ncreate policy own_rows on studyflow_data for all using (auth.uid()=user_id) with check (auth.uid()=user_id);';
- const fld=(k,l,ph)=>`<div><span class=mu>${l}</span><input value="${esc(X[k]||'')}" placeholder="${ph}" onchange="X.${k}=this.value.trim();sx()"></div>`;
- const sbc=`<div class=card style="margin-bottom:10px"><div class=row style="flex-wrap:nowrap"><div style="flex:3"><b>📧 ${x('Cuenta con correo (Supabase)','Compte amb correu (Supabase)')}</b><div class=mu>${x('Registro, entrada y recuperación de contraseña, con tus datos sincronizados y privados.','Registre, entrada i recuperació de contrasenya, amb les teves dades sincronitzades i privades.')}</div></div><input type=checkbox style="flex:0 0 26px;height:26px" ${e.sb?'checked':''} onchange="S.ext.sb=this.checked;render()"></div>
- ${e.sb?`${CFG.url?'':`<div class=row style="margin-top:8px">${fld('sbUrl','URL','https://xxxx.supabase.co')}${fld('sbKey','Anon key','eyJ…')}</div>`}
- ${RC?`<div class=al style="margin-top:8px"><b>${x('Elige tu nueva contraseña','Tria la teva nova contrasenya')}</b><div class=row style="margin-top:6px"><input id=sbn type=password placeholder="${x('Nueva contraseña','Nova contrasenya')}"><button class=pri onclick="sbNewPw()">${x('Guardar','Desar')}</button></div></div>`:''}
- ${sbOn?`<div style="margin-top:8px">✅ ${esc(X.sbEmail||'')} ${X.sbS==='ok'?'· ☁️ '+x('guardado','desat'):X.sbS==='err'?'· ⚠️ '+esc(X.sbE||''):''}</div><div class=row style="margin-top:8px"><button class=pri onclick="sbSync().then(()=>toast(x('Sincronizado','Sincronitzat'))).catch(e=>toast(netErr(e)))">${x('Sincronizar ahora','Sincronitzar ara')}</button><button class=gh onclick="X.sbTok='';sx();render()">${x('Cerrar sesión','Tancar sessió')}</button></div>`
- :`<div class=row style="margin-top:8px"><div><span class=mu>Email</span><input id=sbe type=email value="${esc(X.sbEmail||'')}"></div><div><span class=mu>${x('Contraseña','Contrasenya')}</span><input id=sbp type=password></div></div><div class=row style="margin-top:8px"><button class=pri onclick="sbAuth('in')">${x('Entrar','Entrar')}</button><button class=gh onclick="sbAuth('up')">${x('Registrarme','Registrar-me')}</button><button class=gh onclick="sbAuth('rec')">${x('Recuperar contraseña','Recuperar contrasenya')}</button></div>`}
- ${CFG.url?'':`<details style="margin-top:10px"><summary class=mu>${x('SQL para crear la tabla (Supabase › SQL Editor)','SQL per crear la taula (Supabase › SQL Editor)')}</summary><textarea readonly>${esc(sql)}</textarea></details>`}`:''}</div>`;
- return sbc+`<div class=card><div class=row style="flex-wrap:nowrap"><div style="flex:3"><b>Google Calendar</b><div class=mu>${x('Importa tus eventos y envía los de StudyFlow a tu calendario.','Importa els teus esdeveniments i envia els d’StudyFlow al teu calendari.')}</div></div><input type=checkbox style="flex:0 0 26px;height:26px" ${e.gc?'checked':''} onchange="S.ext.gc=this.checked;render()"></div>
- ${e.gc?`<div class="al">⚠️ ${x('En esta página publicada de claude.ai las conexiones a Google están bloqueadas. Descarga la app y alójala en tu propio sitio (Netlify, GitHub Pages…) para que funcione.','En aquesta pàgina publicada de claude.ai les connexions a Google estan bloquejades. Descarrega l’app i allotja-la al teu propi lloc (Netlify, GitHub Pages…) perquè funcioni.')}<div class=row style="margin-top:8px"><button class=gh onclick="dl()">⬇️ ${x('Descargar app para alojarla','Descarregar app per allotjar-la')}</button></div></div>
- <div class=row style="margin-top:8px"><div><span class=mu>Client ID OAuth</span><input value="${esc(X.gcId||'')}" placeholder="xxxx.apps.googleusercontent.com" onchange="X.gcId=this.value.trim();sx()"></div></div><div class=mu style="margin-top:6px">${x('En Google Cloud: activa Calendar API, crea un ID de cliente OAuth (Web) y añade tu dirección como origen autorizado.','A Google Cloud: activa Calendar API, crea un ID de client OAuth (Web) i afegeix la teva adreça com a origen autoritzat.')}</div><div class=row style="margin-top:8px"><button class=pri onclick="gcConnect()">${x('Conectar','Connectar')}</button>${X.gcTok&&Date.now()<X.gcExp?`<button class=gh onclick="gcImport()">⬇️ ${x('Importar','Importar')}</button><button class=gh onclick="gcExport()">⬆️ ${x('Enviar','Enviar')}</button>`:''}</div>`:''}</div>`}
+function ext(){const e=S.ext;
+ return `<div class=card><div class=row style="flex-wrap:nowrap"><div style="flex:3"><b>Google Calendar</b><div class=mu>${x('Importa tus eventos y envía los de StudyFlow a tu calendario.','Importa els teus esdeveniments i envia els d’StudyFlow al teu calendari.')}</div></div><input type=checkbox style="flex:0 0 26px;height:26px" ${e.gc?'checked':''} onchange="S.ext.gc=this.checked;render()"></div>
+ ${e.gc?`<div class=row style="margin-top:8px"><div><span class=mu>Client ID OAuth</span><input value="${esc(X.gcId||'')}" placeholder="xxxx.apps.googleusercontent.com" onchange="X.gcId=this.value.trim();sx()"></div></div><div class=mu style="margin-top:6px">${x('En Google Cloud: activa Calendar API, crea un ID de cliente OAuth (Web) y añade la dirección de tu app como origen autorizado.','A Google Cloud: activa Calendar API, crea un ID de client OAuth (Web) i afegeix l’adreça de la teva app com a origen autoritzat.')}</div><div class=row style="margin-top:8px"><button class=pri onclick="gcConnect()">${x('Conectar','Connectar')}</button>${X.gcTok&&Date.now()<X.gcExp?`<button class=gh onclick="gcImport()">⬇️ ${x('Importar','Importar')}</button><button class=gh onclick="gcExport()">⬆️ ${x('Enviar','Enviar')}</button>`:''}</div>`:''}</div>`}
 
 /* ---------- ACCIONES ---------- */
 function go(i){S.sel=i;S.v='notes';render()}
@@ -347,11 +455,12 @@ function setTR(on){if(on){if(!S.subs.some(s=>s.tr)){const t=mk('Treball de recer
  if(has&&!S.trc){S.trc=true;return toast(x('Se borrarán las notas del Treball de recerca. Pulsa otra vez para desactivarlo','S’esborraran les notes del Treball de recerca. Prem una altra vegada per desactivar-lo'))}
  S.subs=S.subs.filter(q=>!q.tr);S.tr=false;S.trc=false;S.cw=S.cw2&&S.cw2.length===2?S.cw2:[50,50];S.trw=0;if(S.sel&&!gs(S.sel))S.sel=null;render()}
 function setCW(){const n=S.tr?3:2,w=[...Array(n).keys()].map(i=>+$('cw'+i).value);if(w.some(v=>!(v>=0))||Math.abs(w.reduce((p,q)=>p+q,0)-100)>.01)return toast(x('Los pesos deben sumar 100%','Els pesos han de sumar 100%'));S.cw=[w[0],w[1]];if(S.tr)S.trw=w[2];toast(x('Pesos guardados','Pesos desats'))}
-function imp(){try{const d=JSON.parse($('bk').value);if(!d.subs)throw 0;S=d;fix();toast(x('Datos importados','Dades importades'))}catch(e){toast(x('JSON no válido','JSON no vàlid'))}}
+function imp(){try{const d=JSON.parse($('bk').value);if(!d.subs)throw 0;if(!confirm(x('Esto REEMPLAZARÁ todos los datos actuales de tu cuenta por los del texto pegado. ¿Continuar?','Això SUBSTITUIRÀ totes les dades actuals del teu compte pels del text enganxat. Continuar?')))return;const nm=S.user;S=d;fix();S.user=S.user||nm;toast(x('Datos importados','Dades importades'))}catch(e){toast(x('JSON no válido','JSON no vàlid'))}}
 
 function render(){
  document.documentElement.dataset.d=S.d?1:0;document.documentElement.lang=S.lang;
  const st=document.documentElement.style;st.setProperty('--a',P[S.pal][0]);st.setProperty('--b',P[S.pal][1]);
+if(!U||booting){$('app').innerHTML=(M?`<div class=toast>${M}</div>`:'')+authView();if(M){setTimeout(()=>{const e=document.querySelector('.toast');e&&e.remove()},3500);M=''}save();return}
  AC=ach();const nw=AC.A.filter(a=>a.ok&&!S.seen.includes(a.id));
  if(nw.length){S.seen.push(...nw.map(a=>a.id));if(booted)M='🏅 '+x('Logro desbloqueado','Assoliment desbloquejat')+': '+nw.map(a=>a.i+' '+a.n[S.lang==='ca'?1:0]).join(', ')}
  const V={sum:vSum,notes:vNotes,agenda:vAg,pau:vPau,prof:vProf}[S.v]||vSum;
@@ -359,6 +468,5 @@ function render(){
  $('app').innerHTML=(M?`<div class=toast>${M}</div>`:'')+'<main>'+V()+'</main><nav>'+tabs.map(t=>`<button class="${S.v===t[0]?'on':''}" onclick="S.v='${t[0]}';S.sel=null;render();scrollTo(0,0)"><b>${t[1]}</b>${t[2]}</button>`).join('')+'</nav>';
  if(M){setTimeout(()=>{const e=document.querySelector('.toast');e&&e.remove()},3500);M=''}
  save()}
-(function(){const h=location.hash;if(/type=recovery/.test(h)){const m=/access_token=([^&]+)/.exec(h),r=/refresh_token=([^&]+)/.exec(h);if(m){X.sbTok=m[1];X.sbRt=r?r[1]:'';X.sbUid='';RC=true;S.ext.sb=true;S.v='prof';try{history.replaceState(null,'',location.pathname)}catch(e){}}}})();
-render();booted=true;initCloud();if(X.sbTok&&X.sbUid&&S.ext.sb)sbSync().catch(()=>{});
+render();initAuth();
 </script></body></html>
