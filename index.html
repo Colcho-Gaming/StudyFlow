@@ -45,13 +45,14 @@ body{overflow-x:hidden}
 .msg{border-radius:12px;padding:9px 12px;margin:10px 0;font-size:14px}.msg.e{background:#ef44441f;color:#ef4444}.msg.o{background:#10b9811f;color:#0f9d6e}
 .lnk{background:none;color:var(--a);padding:4px 2px;text-decoration:underline;font-size:14px}
 .spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--ln);border-top-color:var(--a);margin:14px auto;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(min-width:900px){nav{top:0;right:auto;width:92px;flex-direction:column;justify-content:center;gap:10px;border-top:0;border-right:1px solid var(--ln)}main{margin-left:max(110px,calc(50% - 440px + 50px))}}
-</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</style><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head><body><div id="app"></div>
 <script>
 const P={Lavender:['#8b5cf6','#6366f1'],Ocean:['#0ea5e9','#2563eb'],Crimson:['#ef4444','#be123c'],Emerald:['#10b981','#059669'],Sunset:['#f97316','#ec4899'],Arctic:['#67e8f9','#60a5fa']};
 const DS=['stats','prog','alerts','cards','events','tip','logros','rank'];
-const mk=(n,i,c,k)=>({id:Math.random()*1e9|0,n,i,c,k,mode:'det',rm:'cont',dir:{},rec:{},ev:[]});
+const mk=(n,i,c,k)=>({id:Math.random()*1e9|0,n,i,c,k,mode:'det',tm:{},rm:'cont',dir:{},rec:{},ev:[]});
 const CAT=[['Matemáticas aplicadas a las ciencias sociales','📊','#6366f1'],['Matemáticas aplicadas','🧮','#8b5cf6'],['Catalán','🗣️','#f59e0b'],['Castellano','📖','#ec4899'],['Inglés','🌍','#10b981'],['Historia','🏛️','#f97316'],['Física','⚛️','#0ea5e9'],['Filosofía','💭','#a855f7'],['Empresa','💼','#14b8a6'],['Economía','📈','#22c55e'],['MakerLab','🛠️','#ef4444'],['Tecnología','⚙️','#64748b'],['Dibujo Técnico','📐','#06b6d4'],['Educación Física','🏃','#84cc16']];
 const XCAT=[['Química','🧪','#f43f5e'],['Biología','🧬','#16a34a'],['Geografía','🗺️','#0ea5e9'],['Literatura universal','📚','#d946ef'],['Francés','🥖','#3b82f6'],['Latín','🏺','#a16207'],['Griego','🏛️','#0d9488'],['Historia del arte','🎨','#e11d48'],['Dibujo artístico','✏️','#f97316'],['TIC','💻','#0284c7'],['Psicología','🧠','#c026d3'],['Música','🎵','#db2777'],['Geología y ciencias ambientales','🌋','#65a30d'],['Cultura científica','🔭','#7c3aed'],['Religión','🕊️','#78716c']];
 /* === CONFIGURACIÓN PARA ALOJAR LA APP: pega aquí la URL y la clave PÚBLICA (anon) de tu proyecto Supabase === */
@@ -77,7 +78,7 @@ function sane(d0){
  o.tri=ci(d.tri,1,3,1);o.v=oneOf(d.v,['sum','notes','agenda','pau','prof'],'sum');o.sel=d.sel==null?null:cid(d.sel);
  const w=arr(d.w,3).map(v=>cn(v,0,100,NaN));o.w=w.length===3&&w.every(Number.isFinite)&&Math.abs(w[0]+w[1]+w[2]-100)<.01?w:[25,35,40];
  o.defM=!!d.defM;o.noMat=!!d.noMat;
- o.subs=arr(d.subs,80).filter(s=>s&&typeof s==='object').map(s=>({id:cid(s.id),n:cs(s.n,60)||'—',i:cs(s.i,8),c:col(s.c),k:s.k==2?2:1,mode:s.mode==='dir'?'dir':'det',rm:s.rm==='exam'?'exam':'cont',tr:!!s.tr,dir:gm(s.dir),rec:gm(s.rec),
+ o.subs=arr(d.subs,80).filter(s=>s&&typeof s==='object').map(s=>({id:cid(s.id),n:cs(s.n,60)||'—',i:cs(s.i,8),c:col(s.c),k:s.k==2?2:1,mode:s.mode==='dir'?'dir':'det',tm:(()=>{const r={},m=s.tm&&typeof s.tm==='object'?s.tm:{};[1,2,3].forEach(t=>{if(m[t]==='dir'||m[t]==='det')r[t]=m[t]});return r})(),rm:s.rm==='exam'?'exam':'cont',tr:!!s.tr,dir:gm(s.dir),rec:gm(s.rec),
   ev:arr(s.ev,300).filter(q=>q&&typeof q==='object').map(q=>{const e={id:cid(q.id),n:cs(q.n,80),c:cs(q.c,20),g:num(q.g)==null?null:cn(q.g,0,10,0),p:cn(q.p,0,100,0),t:ci(q.t,1,3,1)};if(q.grp&&typeof q.grp==='object')e.grp={id:cid(q.grp.id),n:cs(q.grp.n,60),tot:cn(q.grp.tot,0,100,0)};return e})}));
  o.ev=arr(d.ev,1000).filter(e=>e&&typeof e==='object').map(e=>({id:cid(e.id),n:cs(e.n,80),d:dt(e.d),k:cs(e.k,20),s:cid(e.s),done:!!e.done,gid:cs(e.gid,200)}));
  o.tg=arr(d.tg,50).filter(g=>g&&typeof g==='object').map(g=>({id:cid(g.id),n:cs(g.n,80),c:cs(g.c,10),y:cs(g.y,6)}));
@@ -110,15 +111,19 @@ const UIK=['v','sel','tri','av','ad','pt','cd','sim','trc'];
 const sig=()=>JSON.stringify(S,function(k,v){return this===S&&UIK.includes(k)?undefined:v});
 let X={};try{X=JSON.parse(localStorage.getItem('sfx'))||{}}catch(e){}
 const sx=()=>{try{localStorage.setItem('sfx',JSON.stringify(X))}catch(e){}};
-const rq=()=>{quiet=true;try{render()}finally{quiet=false}};
+const typing=()=>{const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
+const hidden=()=>document.visibilityState==='hidden';
+let pendingRefresh=false,pendingMsg='',pt=null,lastCheck=0,lastUi='';
+/* Un cambio que llega de la nube NUNCA interrumpe lo que estás escribiendo ni se dibuja con la app en segundo plano */
+function refresh(){if(typing()||hidden()){pendingRefresh=true;return}pendingRefresh=false;if(pendingMsg){M=pendingMsg;pendingMsg=''}quiet=true;try{render()}finally{quiet=false}}
+function updSt(){const e=document.getElementById('sst');if(e)e.innerHTML=stText()}
 /* Guardado: copia local separada por usuario + sincronización con Supabase (solo si los datos cambian) */
 const save=()=>{
- try{localStorage.setItem('sf_ui',JSON.stringify({lang:S.lang,d:S.d,pal:S.pal}))}catch(e){}
+ const u=JSON.stringify({lang:S.lang,d:S.d,pal:S.pal});if(u!==lastUi){lastUi=u;try{localStorage.setItem('sf_ui',u)}catch(e){}}
  if(!U||!booted||quiet)return;
- if(sig()!==lastSig){S.ts=Date.now();lastSig=sig();SY='saving';clearTimeout(tm);tm=setTimeout(push,1200)}
- try{localStorage.setItem('sfu_'+U.id,JSON.stringify(S))}catch(e){}};
+ if(sig()!==lastSig){S.ts=Date.now();lastSig=sig();SY='saving';clearTimeout(tm);tm=setTimeout(push,1200);try{localStorage.setItem('sfu_'+U.id,JSON.stringify(S))}catch(e){}}};
 function adopt(d,rev,msg){const keep={};UIK.forEach(k=>keep[k]=S[k]);const nd=sane(d);if(!nd)return;S=nd;Object.assign(S,keep);fix();REV=rev;lastSig=sig();
- try{localStorage.setItem('sfu_'+U.id,JSON.stringify(S))}catch(e){}SY='ok';LS=Date.now();rq();if(msg)toast(msg)}
+ try{localStorage.setItem('sfu_'+U.id,JSON.stringify(S))}catch(e){}SY='ok';LS=Date.now();pendingMsg=msg||'';refresh()}
 async function push(){if(!U||!booted)return;if(busy){again=true;return}busy=true;clearTimeout(tm);
  try{if(JSON.stringify(S).length>900000)throw new Error(x('Tus datos son demasiado grandes para guardarse','Les teves dades són massa grans per desar-se'));const rev=S.ts||Date.now();S.ts=rev;const body={data:S,rev,updated_at:new Date().toISOString()};
   const r=await SB.from('studyflow_data').update(body).eq('user_id',U.id).eq('rev',REV).select('rev');
@@ -130,13 +135,16 @@ async function push(){if(!U||!booted)return;if(busy){again=true;return}busy=true
    else{const u=await SB.from('studyflow_data').update(body).eq('user_id',U.id).eq('rev',c.data.rev).select('rev');if(u.error)throw u.error;if(u.data.length)REV=rev;else again=true}}
   SY=again?'saving':'ok';LS=Date.now();SE=''}
  catch(e){SY=navigator.onLine===false?'offline':'err';SE=aerr(e)}
- busy=false;if(again){again=false;push()}else rq()}
-async function checkRemote(){if(!U||!booted||busy||SY==='saving')return;
+ busy=false;if(again){again=false;push()}else updSt()}
+async function checkRemote(){if(!U||!booted||busy||SY==='saving'||hidden())return;if(Date.now()-lastCheck<15000)return;lastCheck=Date.now();
  try{const r=await SB.from('studyflow_data').select('rev').eq('user_id',U.id).maybeSingle();
   if(r.data&&r.data.rev>REV){const f2=await SB.from('studyflow_data').select('data,rev').eq('user_id',U.id).single();
    if(!f2.error&&f2.data.rev>REV&&!(S.ts>f2.data.rev))adopt(f2.data.data,f2.data.rev,x('Datos actualizados desde otro dispositivo','Dades actualitzades des d’un altre dispositiu'))}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkRemote();else if(SY==='saving'){clearTimeout(tm);push()}});
-setInterval(checkRemote,60000);
+/* Con la app en segundo plano no hay consultas periódicas ni dibujado; al volver se pone al día */
+function poll(){clearTimeout(pt);if(U&&booted&&!hidden())pt=setTimeout(async()=>{await checkRemote();poll()},90000)}
+document.addEventListener('visibilitychange',()=>{if(hidden()){clearTimeout(pt);if(SY==='saving'){clearTimeout(tm);push()}}else{if(pendingRefresh)refresh();checkRemote();poll()}});
+window.addEventListener('pagehide',()=>{if(SY==='saving'){clearTimeout(tm);push()}});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRefresh&&!typing())refresh()},300));
 window.addEventListener('online',()=>{if(U&&(SY==='offline'||SY==='err'))push()});
 /* ---- errores de autenticación traducidos ---- */
 const aerr=e=>{const m=String(e&&e.message||e||'');
@@ -184,6 +192,7 @@ async function doNew(ev){ev.preventDefault();const pw=$('ap').value,p2=$('ap2').
 async function doResend(){const r=await SB.auth.resend({type:'signup',email:AU.email,options:{emailRedirectTo:redir()}});
  if(r.error)return aset('in',aerr(r.error));aset('in','',x('Te hemos reenviado el correo de confirmación.','T’hem reenviat el correu de confirmació.'))}
 async function logout(){
+ clearTimeout(pt);
  if(SY==='saving'||busy){clearTimeout(tm);await push()}
  if(SY==='err'&&!confirm(x('No se han podido guardar los últimos cambios en la nube (siguen guardados en este dispositivo). ¿Cerrar sesión igualmente?','No s’han pogut desar els últims canvis al núvol (continuen desats en aquest dispositiu). Tancar sessió igualment?')))return;
 if(SY==='ok'){try{localStorage.removeItem('sfu_'+U.id)}catch(e){}}
@@ -206,7 +215,8 @@ async function startUser(user){
    if(old&&!localStorage.getItem('sfm_'+U.id)&&!localStorage.getItem('sfm_done')){try{localStorage.setItem('sfm_'+U.id,'1')}catch(e){}
     try{const o=JSON.parse(old);if(o&&o.subs&&confirm(x('Hemos encontrado un expediente guardado en este dispositivo (versión anterior de STUDYFLOW). ¿Quieres importarlo a esta cuenta nueva?','Hem trobat un expedient desat en aquest dispositiu (versió anterior d’STUDYFLOW). Vols importar-lo a aquest compte nou?'))){st=sane(o)||st;st.user=st.user||nm;try{localStorage.setItem('sfm_done','1')}catch(e){}}}catch(e){}}}
   S=st;fix();if(!S.user)S.user=nm;if(!S.ts)S.ts=Date.now();
-  lastSig=sig();booted=true;booting=false;SY=p0?'saving':'ok';LS=Date.now();render();if(p0)push();
+  try{localStorage.setItem('sfu_'+U.id,JSON.stringify(S))}catch(e){}
+  lastSig=sig();booted=true;booting=false;SY=p0?'saving':'ok';LS=Date.now();render();if(p0)push();poll();
  }catch(e){booting=false;U=null;booted=false;AU.mode='in';AU.err=aerr(e);try{await SB.auth.signOut()}catch(_){}render()}}
 function initAuth(){
  const hq=new URLSearchParams(location.hash.replace(/^#/,''));REC=hq.get('type')==='recovery';
@@ -249,8 +259,9 @@ const avg=a=>a.length?a.reduce((p,q)=>p+q,0)/a.length:null;
 const shown=v=>v>=5?Math.round(v):Math.floor(v);
 
 /* ---------- CÁLCULOS (cada nota cuenta según su peso) ---------- */
+const modeOf=(s,t)=>(s.tm&&(s.tm[t]==='dir'||s.tm[t]==='det'))?s.tm[t]:(s.mode==='dir'?'dir':'det');
 function raw(s,t){
- if(s.mode==='dir'){const v=num(s.dir[t]);return v==null?null:{v,norm:v,prov:false,sp:100}}
+ if(modeOf(s,t)==='dir'){const v=num(s.dir[t]);return v==null?null:{v,norm:v,prov:false,sp:100}}
  const e=s.ev.filter(q=>q.t==t&&num(q.g)!=null);if(!e.length)return null;
  const sp=e.reduce((a,q)=>a+ +q.p,0);if(!sp)return null;
  const tot=e.reduce((a,q)=>a+q.g*q.p,0);
@@ -276,8 +287,8 @@ const warn0=(s,t)=>s.rm==='exam'
 /* ---------- LOGROS / XP ---------- */
 function ach(){
  const ev=[];let streak=false,rec=false;
- S.subs.forEach(s=>{let c=0;if(s.mode==='det')s.ev.forEach(q=>{const g=num(q.g);if(g==null)return;ev.push(g);c=g>=5?c+1:0;if(c>=5)streak=true});
-  else[1,2,3].forEach(t=>{const v=num(s.dir[t]);if(v!=null)ev.push(v)});
+ S.subs.forEach(s=>{let c=0;s.ev.forEach(q=>{if(modeOf(s,q.t)!=='det')return;const g=num(q.g);if(g==null)return;ev.push(g);c=g>=5?c+1:0;if(c>=5)streak=true});
+  [1,2,3].forEach(t=>{if(modeOf(s,t)==='dir'){const v=num(s.dir[t]);if(v!=null)ev.push(v)}});
   [1,2,3].forEach(t=>{const r=raw(s,t);if(r&&!r.prov&&r.v<5){if(num(s.rec[t])>=5)rec=true;for(let u=t+1;u<=3;u++){const q=raw(s,u);if(q&&!q.prov&&q.v>=5)rec=true}}})});
  const at=t=>avg(S.subs.map(s=>eff(s,t)).filter(Boolean).map(e=>e.norm));
  const imp=[2,3].some(t=>{const a=at(t),b=at(t-1);return a!=null&&b!=null&&a>b});
@@ -343,14 +354,19 @@ function evTable(s,evs){const out=[],seen={};
  evs.forEach(q=>{if(q.grp){if(!seen[q.grp.id]){seen[q.grp.id]={g:q.grp,l:[]};out.push(seen[q.grp.id])}seen[q.grp.id].l.push(q)}else out.push({l:[q]})});
  const row=q=>`<tr><td>${esc(q.n)} <span class=mu>${esc(q.c)}</span></td><td><input type=number step=.01 min=0 max=10 style="width:72px" value="${q.g??''}" placeholder="—" onchange="setEvG(${s.id},${q.id},this.value)"></td><td>${f(+q.p)}%</td><td><button onclick="delEv(${s.id},${q.id})">🗑️</button></td></tr>`;
  return out.map(o=>o.g?`<tr><td colspan=4 style="text-align:left;background:var(--bg)"><b>${esc(o.g.n)}</b> <span class=mu>${o.g.tot}% · ${o.l.length} ${x('partes','parts')} · ${x('llevas','portes')} ${f(o.l.reduce((a,q)=>a+(num(q.g)||0)*q.p/100,0))} / ${f(o.g.tot/10)}</span> <button class=gh style="padding:3px 8px" onclick="delGrp(${s.id},${o.g.id})">🗑️ ${x('grupo','grup')}</button></td></tr>`+o.l.map(row).join(''):row(o.l[0])).join('')}
+const subTabs=s=>'<div class=seg>'+[1,2,3].map(t=>`<button class="${S.tri==t?'on':''}" onclick="S.tri=${t};render()">${modeOf(s,t)==='dir'?'📌':'📋'} ${TL()[t-1]} ${x('trim.','trim.')}</button>`).join('')+'</div><div class=mu style="margin:-2px 0 8px">📋 '+x('detallado con %','detallat amb %')+' · 📌 '+x('nota final directa','nota final directa')+'</div>';
+function modeHint(s,t){const dv=num(s.dir[t]),n=s.ev.filter(q=>q.t==t).length;
+ if(modeOf(s,t)==='det'&&dv!=null)return x(`Tienes una nota directa guardada (${f(dv)}) para este trimestre. No cuenta mientras uses el modo detallado.`,`Tens una nota directa desada (${f(dv)}) per a aquest trimestre. No compta mentre facis servir el mode detallat.`)+` <button class=lnk onclick="setTM(${s.id},'dir')">${x('Volver a la nota directa','Tornar a la nota directa')}</button>`;
+ if(modeOf(s,t)==='dir'&&n)return x(`Tienes ${n} evaluaciones guardadas en este trimestre. No cuentan mientras uses la nota directa.`,`Tens ${n} avaluacions desades en aquest trimestre. No compten mentre facis servir la nota directa.`)+` <button class=lnk onclick="setTM(${s.id},'det')">${x('Pasar a detallado','Passar a detallat')}</button>`;
+ if(modeOf(s,t)==='dir')return x('Úsalo si aún no sabes las notas de exámenes y trabajos. Cuando las sepas, pasa a «Detallado»: la nota directa se guarda por si quieres volver.','Fes-lo servir si encara no saps les notes d’exàmens i treballs. Quan les sàpigues, passa a «Detallat»: la nota directa es desa per si vols tornar.');
+ return x('Pon cada examen, trabajo o actividad con su porcentaje.','Posa cada examen, treball o activitat amb el seu percentatge.')}
 function vSub(s){
- const t=S.tri,r=raw(s,t),e=eff(s,t),fr=fin(s),det=s.mode==='det';
+ const t=S.tri,r=raw(s,t),e=eff(s,t),fr=fin(s),det=modeOf(s,t)==='det';
  const evs=s.ev.filter(q=>q.t==t);
  return `<button class=gh onclick="S.sel=null;render()">← ${x('Volver','Tornar')}</button><h1>${esc(s.i)} ${esc(s.n)}</h1>
- <div class=card><b>${x('Cómo quieres introducir la nota','Com vols introduir la nota')}</b><div class=seg><button class="${det?'on':''}" onclick="setK(${s.id},'mode','det')">${x('Detallado con %','Detallat amb %')}</button><button class="${!det?'on':''}" onclick="setK(${s.id},'mode','dir')">${x('Solo nota final','Només nota final')}</button></div>
+ ${subTabs(s)}<div class=card><b>${x('¿Cómo quieres poner la nota de este trimestre?','Com vols posar la nota d’aquest trimestre?')}</b><div class=seg><button class="${det?'on':''}" onclick="setTM(${s.id},'det')">📋 ${x('Detallado con %','Detallat amb %')}</button><button class="${!det?'on':''}" onclick="setTM(${s.id},'dir')">📌 ${x('Solo nota final','Només nota final')}</button></div><div class=mu style="margin-bottom:6px">${modeHint(s,t)}</div>
  <b>${x('Si suspendes un trimestre','Si suspens un trimestre')}</b><div class=seg><button class="${s.rm==='cont'?'on':''}" onclick="setK(${s.id},'rm','cont')">${x('Evaluación continua','Avaluació contínua')}</button><button class="${s.rm==='exam'?'on':''}" onclick="setK(${s.id},'rm','exam')">${x('Examen trimestral','Examen trimestral')}</button></div>
  <div class=mu>${x('Nota final de la asignatura','Nota final de l’assignatura')}: <b>${f(fr&&fr.v)}</b> ${fr?(fr.prov?x('(provisional · sobre lo evaluado '+f(fr.norm)+')','(provisional · sobre l’avaluat '+f(fr.norm)+')'):x('(definitiva)','(definitiva)')):''}</div></div>
- ${triTabs()}
  ${r&&bad(r)?`<div class=al>⚠️ <b>${x('Atención: trimestre suspendido','Atenció: trimestre suspès')}</b> (${f(r.prov?r.norm:r.v)}${r.prov?', '+x('provisional, sobre lo evaluado','provisional, sobre l’avaluat'):''})<br><span class=mu>${warn(s,t)}</span></div>`:''}
  <div class=card><div class=row><div><span class=mu>${x('Llevas en el trimestre','Portes al trimestre')}</span><div class=big>${f(r&&r.v)}</div><span class=mu>${r?(r.prov?x('Provisional: '+f(r.norm)+' sobre el '+f(r.sp,0)+'% evaluado','Provisional: '+f(r.norm)+' sobre el '+f(r.sp,0)+'% avaluat'):x('Definitiva','Definitiva')):''}</span></div>
  ${e&&e.st?`<div><span class=mu>${x('Nota efectiva','Nota efectiva')}</span><div class="big ${e.v<5?'ko':'ok'}">${f(e.v)}</div><span class=mu>${e.st==='cont'?x('Evaluación continua','Avaluació contínua'):x('Examen de recuperación','Examen de recuperació')}</span></div>`:''}</div>
@@ -364,11 +380,11 @@ function vSub(s){
  ${s.tr&&S.tr?`<div class=mu style="margin-top:14px">🔒 ${x('No se puede eliminar mientras el Treball de recerca esté activado en Perfil.','No es pot eliminar mentre el Treball de recerca estigui activat a Perfil.')}</div>`:`<button class=gh style="margin-top:14px" onclick="delSub(${s.id})">🗑️ ${x('Eliminar asignatura','Eliminar assignatura')}</button>`}`}
 
 function vGoal(s){const g=S.goal??7,r=raw(s,S.tri);
- let out='';if(r&&r.sp<99.9&&s.mode==='det'){const need=(g-r.v)*100/(100-r.sp);out=need>10?`<b class=ko>${x('Objetivo imposible: necesitarías','Objectiu impossible: necessitaries')} ${f(need)}</b>`:`${x('Necesitas un','Necessites un')} <b>${f(Math.max(need,0))}</b> ${x('de media en el '+f(100-r.sp,0)+'% restante','de mitjana en el '+f(100-r.sp,0)+'% restant')}`}
+ let out='';if(r&&r.sp<99.9&&modeOf(s,S.tri)==='det'){const need=(g-r.v)*100/(100-r.sp);out=need>10?`<b class=ko>${x('Objetivo imposible: necesitarías','Objectiu impossible: necessitaries')} ${f(need)}</b>`:`${x('Necesitas un','Necessites un')} <b>${f(Math.max(need,0))}</b> ${x('de media en el '+f(100-r.sp,0)+'% restante','de mitjana en el '+f(100-r.sp,0)+'% restant')}`}
  else out=x('Registra evaluaciones parciales (con % menor al 100%) para calcularlo.','Registra avaluacions parcials (amb % inferior al 100%) per calcular-ho.');
  return `<h2>🎯 ${x('Calculadora de objetivos','Calculadora d’objectius')}</h2><div class=card><div class=row><span>${x('Media objetivo del trimestre','Mitjana objectiu del trimestre')}</span><input type=number min=5 max=10 step=.5 value=${g} onchange="S.goal=Math.min(10,Math.max(5,+this.value||7));render()"></div><div style="margin-top:8px">${out}</div></div>`}
 
-function vSim(s){const q=S.sim,g=num(q.g),p=num(q.p),det=s.mode==='det';let out=`<span class=mu>${x('Prueba una nota hipotética: no modifica tus datos.','Prova una nota hipotètica: no modifica les teves dades.')}</span>`;
+function vSim(s){const q=S.sim,g=num(q.g),p=num(q.p),det=modeOf(s,S.tri)==='det';let out=`<span class=mu>${x('Prueba una nota hipotética: no modifica tus datos.','Prova una nota hipotètica: no modifica les teves dades.')}</span>`;
  if(g!=null&&g>=0&&g<=10&&(!det||(p!=null&&p>0&&p<=100))){const c=JSON.parse(JSON.stringify(s));if(det)c.ev.push({g,p,t:S.tri});else c.dir[S.tri]=g;
   const r=raw(c,S.tri),fn=fin(c),e=eff(c,S.tri);out=`${x('El trimestre quedaría en','El trimestre quedaria en')} <b>${f(e.v)}</b>${r.prov?' ('+f(r.norm)+' '+x('sobre lo evaluado','sobre l’avaluat')+')':''}<br>${x('Nota final de la asignatura','Nota final de l’assignatura')}: <b>${f(fn.v)}</b> ${fn.prov?x('(provisional)','(provisional)'):''}`}
  return `<h2>🧪 ${x('Simulador','Simulador')}</h2><div class=card><div class=row><input placeholder="${x('Nota hipotética','Nota hipotètica')}" value="${esc(q.g)}" onchange="S.sim.g=this.value;render()">${det?`<input placeholder="% ${x('de la evaluación','de l’avaluació')}" value="${esc(q.p)}" onchange="S.sim.p=this.value;render()">`:''}</div><div style="margin-top:8px">${out}</div></div>`}
@@ -419,10 +435,11 @@ function impOld(){let o=null;try{o=JSON.parse(localStorage.getItem('sf'))}catch(
  if(!o||!sane(o))return toast(x('No hay datos antiguos en este dispositivo','No hi ha dades antigues en aquest dispositiu'));
  if(!confirm(x('Esto REEMPLAZARÁ los datos actuales de tu cuenta por el expediente antiguo guardado en este dispositivo. ¿Continuar?','Això SUBSTITUIRÀ les dades actuals del teu compte pel expedient antic desat en aquest dispositiu. Continuar?')))return;
  const nm=S.user;try{localStorage.setItem('sfm_done','1')}catch(e){}S=sane(o)||S;fix();S.user=S.user||nm;S.v='prof';render();toast(x('Expediente antiguo importado a tu cuenta','Expedient antic importat al teu compte'))}
-function acc(){const st=SY==='saving'||busy?x('⏳ Guardando…','⏳ Desant…'):SY==='err'?x('⚠️ No se pudo guardar en la nube: ','⚠️ No s’ha pogut desar al núvol: ')+esc(SE):SY==='offline'?x('📴 Sin conexión: guardado en este dispositivo, se sincronizará al volver','📴 Sense connexió: desat en aquest dispositiu, es sincronitzarà en tornar'):x('☁️ Sincronizado con tu cuenta','☁️ Sincronitzat amb el teu compte')+(LS?' · '+new Date(LS).toLocaleTimeString(S.lang==='ca'?'ca':'es',{hour:'2-digit',minute:'2-digit'}):'');
+function stText(){return SY==='saving'||busy?x('⏳ Guardando…','⏳ Desant…'):SY==='err'?x('⚠️ No se pudo guardar en la nube: ','⚠️ No s’ha pogut desar al núvol: ')+esc(SE):SY==='offline'?x('📴 Sin conexión: guardado en este dispositivo, se sincronizará al volver','📴 Sense connexió: desat en aquest dispositiu, es sincronitzarà en tornar'):x('☁️ Sincronizado con tu cuenta','☁️ Sincronitzat amb el teu compte')+(LS?' · '+new Date(LS).toLocaleTimeString(S.lang==='ca'?'ca':'es',{hour:'2-digit',minute:'2-digit'}):'')}
+function acc(){const st=stText();
  let leg=false;try{const o=JSON.parse(localStorage.getItem('sf'));leg=!!(o&&o.subs)&&!localStorage.getItem('sfm_done')}catch(e){}
  return `<div class=card><div class=row style="flex-wrap:nowrap"><div class=av style="flex:0 0 54px">${esc((S.user||(U&&U.email)||'?')[0].toUpperCase())}</div><div><span class=mu>${x('Nombre de usuario','Nom d’usuari')}</span><input maxlength=30 value="${esc(S.user)}" placeholder="${x('Tu nombre','El teu nom')}" onchange="S.user=this.value.trim();render()"></div></div>
- <div style="margin-top:10px"><span class=mu>${x('Correo electrónico','Correu electrònic')}</span><div><b>${esc(U?U.email:'')}</b></div></div><div class=mu style="margin:8px 0">${st}</div>
+ <div style="margin-top:10px"><span class=mu>${x('Correo electrónico','Correu electrònic')}</span><div><b>${esc(U?U.email:'')}</b></div></div><div class=mu id=sst style="margin:8px 0">${st}</div>
  <div class=row><button class=gh onclick="logout()">🚪 ${x('Cerrar sesión','Tancar sessió')}</button>${leg?`<button class=gh onclick="impOld()">📥 ${x('Importar datos antiguos de este dispositivo','Importar dades antigues d’aquest dispositiu')}</button>`:''}</div></div>`}
 function lgFull(){const a=AC,lv=Math.floor(a.xp/100)+1,l=S.lang==='ca'?1:0,t=S.subs.length;
  return `<div class=card><div class=row><div><span class=mu>${x('Nivel','Nivell')}</span><div class=big>${lv}</div></div><div style="flex:3 1 160px"><span class=mu>⚡ ${a.xp} XP</span><div class=bar style="background:var(--ln)"><i style="width:${a.xp%100}%;background:linear-gradient(90deg,var(--a),var(--b))"></i></div><span class=mu>${100-a.xp%100} XP ${x('para el siguiente nivel','per al següent nivell')}</span></div></div>
@@ -462,6 +479,7 @@ function ext(){const e=S.ext;
 
 /* ---------- ACCIONES ---------- */
 function go(i){S.sel=i;S.v='notes';render()}
+function setTM(i,m){const s=gs(i);s.tm=Object.assign({},s.tm);s.tm[S.tri]=m;render()}
 function setK(i,k,v){gs(i)[k]=v;render()}
 function setD(i,k,v){const n=num(v),s=gs(i);if(v!==''&&(n==null||n<0||n>10))return toast(x('La nota debe estar entre 0 y 10','La nota ha d’estar entre 0 i 10'));s[k][S.tri]=v;render()}
 function addEv(i){const s=gs(i),g=$('eg').value.trim(),n=num(g),p=num($('ep').value);
@@ -506,5 +524,5 @@ if(!U||booting){$('app').innerHTML=(M?`<div class=toast>${M}</div>`:'')+authView
  $('app').innerHTML=(M?`<div class=toast>${M}</div>`:'')+'<main>'+V()+'</main><nav>'+tabs.map(t=>`<button class="${S.v===t[0]?'on':''}" onclick="S.v='${t[0]}';S.sel=null;render();scrollTo(0,0)"><b>${t[1]}</b>${t[2]}</button>`).join('')+'</nav>';
  if(M){setTimeout(()=>{const e=document.querySelector('.toast');e&&e.remove()},3500);M=''}
  save()}
-render();initAuth();
+render();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initAuth);else initAuth();
 </script></body></html>
