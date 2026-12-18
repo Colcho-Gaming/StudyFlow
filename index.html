@@ -78,7 +78,7 @@ function sane(d0){
  o.tri=ci(d.tri,1,3,1);o.v=oneOf(d.v,['sum','notes','agenda','pau','prof'],'sum');o.sel=d.sel==null?null:cid(d.sel);
  const w=arr(d.w,3).map(v=>cn(v,0,100,NaN));o.w=w.length===3&&w.every(Number.isFinite)&&Math.abs(w[0]+w[1]+w[2]-100)<.01?w:[25,35,40];
  o.defM=!!d.defM;o.noMat=!!d.noMat;
- o.subs=arr(d.subs,80).filter(s=>s&&typeof s==='object').map(s=>({id:cid(s.id),n:cs(s.n,60)||'—',i:cs(s.i,8),c:col(s.c),k:s.k==2?2:1,mode:s.mode==='dir'?'dir':'det',tm:(()=>{const r={},m=s.tm&&typeof s.tm==='object'?s.tm:{};[1,2,3].forEach(t=>{if(m[t]==='dir'||m[t]==='det')r[t]=m[t]});return r})(),wm:oneOf(s.wm,['def','eq','cus'],'def'),w:(()=>{const a=arr(s.w,3).map(v=>cn(v,0,100,NaN));return a.length===3&&a.every(Number.isFinite)&&Math.abs(a[0]+a[1]+a[2]-100)<.01?a:undefined})(),rm:s.rm==='exam'?'exam':'cont',tr:!!s.tr,dir:gm(s.dir),rec:gm(s.rec),
+ o.subs=arr(d.subs,80).filter(s=>s&&typeof s==='object').map(s=>({id:cid(s.id),n:cs(s.n,60)||'—',i:cs(s.i,8),c:col(s.c),k:s.k==2?2:1,mode:s.mode==='dir'?'dir':'det',tm:(()=>{const r={},m=s.tm&&typeof s.tm==='object'?s.tm:{};[1,2,3].forEach(t=>{if(m[t]==='dir'||m[t]==='det')r[t]=m[t]});return r})(),wm:oneOf(s.wm,['def','eq','cus'],'def'),w:(()=>{const a=arr(s.w,3).map(v=>cn(v,0,100,NaN));return a.length===3&&a.every(Number.isFinite)&&Math.abs(a[0]+a[1]+a[2]-100)<.01?a:undefined})(),rm:oneOf(s.rm,['cont','exam','max'],'cont'),tr:!!s.tr,dir:gm(s.dir),rec:gm(s.rec),
   ev:arr(s.ev,300).filter(q=>q&&typeof q==='object').map(q=>{const e={id:cid(q.id),n:cs(q.n,80),c:cs(q.c,20),g:num(q.g)==null?null:cn(q.g,0,10,0),p:cn(q.p,0,100,0),t:ci(q.t,1,3,1)};if(q.grp&&typeof q.grp==='object')e.grp={id:cid(q.grp.id),n:cs(q.grp.n,60),tot:cn(q.grp.tot,0,100,0)};return e})}));
  o.ev=arr(d.ev,1000).filter(e=>e&&typeof e==='object').map(e=>({id:cid(e.id),n:cs(e.n,80),d:dt(e.d),k:cs(e.k,20),s:cid(e.s),done:!!e.done,gid:cs(e.gid,200)}));
  o.tg=arr(d.tg,50).filter(g=>g&&typeof g==='object').map(g=>({id:cid(g.id),n:cs(g.n,80),c:cs(g.c,10),y:cs(g.y,6)}));
@@ -268,9 +268,11 @@ function raw(s,t){
  return{v:tot/Math.max(sp,100),norm:tot/sp,prov:sp<99.99,sp}}
 function eff(s,t){
  const r=raw(s,t);if(!r)return null;let v=r.v,st='';
- if(!r.prov&&r.v<5){
-  if(s.rm==='exam'){const e=num(s.rec[t]);if(e!=null){v=e;st='exam'}}
-  else{for(let u=t+1;u<=3;u++){const q=raw(s,u);if(q&&q.v>=5&&!q.prov){v=4.5;st='cont';break}}}}
+ if(!r.prov){const e=num(s.rec[t]);
+  if(s.rm==='max'){if(e!=null){if(e>r.v){v=e;st='max'}else st='kept'}}
+  else if(r.v<5){
+   if(s.rm==='exam'){if(e!=null){v=e;st='exam'}}
+   else{for(let u=t+1;u<=3;u++){const q=raw(s,u);if(q&&q.v>=5&&!q.prov){v=4.5;st='cont';break}}}}}
  return{v,prov:r.prov,st,raw:r.v,sp:r.sp,norm:r.prov?r.norm:v}}
 const okW=a=>Array.isArray(a)&&a.length===3&&a.every(v=>Number.isFinite(+v)&&+v>=0)&&Math.abs(+a[0]+ +a[1]+ +a[2]-100)<.01;
 const wOf=s=>s.wm==='eq'?[100/3,100/3,100/3]:(s.wm==='cus'&&okW(s.w))?s.w.map(Number):S.w;
@@ -282,7 +284,7 @@ function trc(){const t=S.subs.find(s=>s.tr);if(!t)return null;const r=fin(t);ret
 function bach(){const Q=[[crs(1),S.cw[0]],[crs(2),S.cw[1]]];if(S.tr)Q.push([trc(),S.trw]);if(Q.every(q=>!q[0]))return null;let a=0,pv=false;Q.forEach(q=>{if(q[0]){a+=q[0].v*q[1]/100;if(q[0].prov)pv=true}else pv=true});return{v:a,prov:pv}}
 const bad=r=>r.prov?r.norm<5:r.v<5;
 const warn=(s0,t)=>{const s=Object.assign({},s0,{n:esc(s0.n)});return warn0(s,t)};
-const warn0=(s,t)=>s.rm==='exam'
+const warn0=(s,t)=>s.rm==='max'?x(`Examen de recuperación: te quedas con la nota más alta entre el examen y la de este trimestre en ${s.n}.`,`Examen de recuperació: et quedes amb la nota més alta entre l’examen i la d’aquest trimestre a ${s.n}.`):s.rm==='exam'
  ?x(`Examen trimestral: la nota que saques en la recuperación será la nota final de ${s.n} en este trimestre.`,`Examen trimestral: la nota que treguis a la recuperació serà la nota final de ${s.n} d’aquest trimestre.`)
  :x(`Evaluación continua: si apruebas un trimestre posterior, ${s.n} quedará automáticamente en 4,50.`,`Avaluació contínua: si aproves un trimestre posterior, ${s.n} quedarà automàticament en 4,50.`);
 
@@ -316,7 +318,7 @@ function lgMini(){const l=S.seen.slice(-3).reverse().map(id=>AC.A.find(a=>a.id==
 function vSum(){
  const t=S.cur.t,SB=S.subs.filter(s=>s.k==S.cur.k||s.tr),rows=SB.map(s=>({s,e:eff(s,t),r:raw(s,t)})),g=rows.filter(q=>q.e),RN=rows.filter(q=>!q.s.tr),gN=RN.filter(q=>q.e);
  const a=gN.length?avg(RN.map(q=>q.e?q.e.v:0)):null,ok=gN.filter(q=>q.e.v>=5).length,ko=gN.filter(q=>q.e.prov?q.e.v+(100-q.e.sp)/10<5:q.e.v<5).length;
- const low=rows.filter(q=>q.r&&bad(q.r));
+ const low=rows.filter(q=>q.r&&(q.r.prov?q.r.norm<5:q.e.v<5));
  const up=S.ev.filter(e=>!e.done&&e.d>=iso(new Date())).sort((p,q)=>p.d<q.d?-1:1).slice(0,3);
  const rk=gN.map(q=>({s:q.s,e:{norm:q.e.v}})).sort((p,q)=>q.e.norm-p.e.norm);
  let tip=x('Añade tus notas para recibir consejos.','Afegeix les teves notes per rebre consells.');
@@ -327,7 +329,7 @@ function vSum(){
  prog:`<div class="card" style="margin-top:10px"><small class=mu>${x('Progreso académico','Progrés acadèmic')}: ${gN.length}/${RN.length} ${x('asignaturas con nota','assignatures amb nota')}</small><div class=bar style="background:var(--ln)"><i style="width:${gN.length/(RN.length||1)*100}%;background:linear-gradient(90deg,var(--a),var(--b))"></i></div></div>`,
  alerts:low.map(q=>`<div class=al>⚠️ <b>${x('Atención','Atenció')}: ${esc(q.s.n)}</b> ${q.r.prov?'('+x('provisional, sobre lo evaluado','provisional, sobre l’avaluat')+') '+f(q.r.norm):f(q.r.v)}<br><span class=mu>${warn(q.s,t)}</span></div>`).join(''),
  cards:`<h2>${x('Asignaturas','Assignatures')}</h2>${SB.length?'':`<div class=al>${x('No hay asignaturas en este curso. Añádelas en Notas › Mis asignaturas.','No hi ha assignatures en aquest curs. Afegeix-les a Notes › Les meves assignatures.')}</div>`}<div class=grid>${rows.map(({s,e})=>{const w=/ingl|angl|english/i.test(s.n);
-  const st=!e?x('Sin notas','Sense notes'):e.st==='cont'?x('4,50 · continua','4,50 · contínua'):e.st==='exam'?x('Recuperada por examen','Recuperada per examen'):e.prov?x(`Llevas ${f(e.v,1)} · ${f(e.norm,1)} sobre el ${Math.round(e.sp)}%`,`Portes ${f(e.v,1)} · ${f(e.norm,1)} sobre el ${Math.round(e.sp)}%`):e.v>=5?x('Aprobada','Aprovada'):x('Suspendida','Suspesa');
+  const st=!e?x('Sin notas','Sense notes'):e.st==='cont'?x('4,50 · continua','4,50 · contínua'):e.st==='exam'?x('Recuperada por examen','Recuperada per examen'):e.st==='max'?x('Mejorada con examen','Millorada amb examen'):e.prov?x(`Llevas ${f(e.v,1)} · ${f(e.norm,1)} sobre el ${Math.round(e.sp)}%`,`Portes ${f(e.v,1)} · ${f(e.norm,1)} sobre el ${Math.round(e.sp)}%`):e.v>=5?x('Aprobada','Aprovada'):x('Suspendida','Suspesa');
   return `<div class="card sc" style="background:linear-gradient(135deg,${w?'#10b981,#047857':col(s.c)+','+col(s.c)+'99'})" onclick="go(${s.id})"><div class=ic>${esc(s.i)}</div><div><b>${esc(s.n)}</b><div class=big>${e?(e.prov?f(e.v,1):shown(e.v)):'–'}</div><small>${st}</small></div></div>`}).join('')}</div>`,
  events:`<h2>${x('Próximos eventos','Propers esdeveniments')}</h2><div class=card>${up.length?up.map(e=>`<div>📅 ${esc(e.d)} · ${esc(e.n)}</div>`).join(''):`<span class=mu>${x('Nada pendiente. Añade eventos en Agenda.','Res pendent. Afegeix esdeveniments a Agenda.')}</span>`}</div>`,
  tip:`<h2>🎓 ${x('Consejo del Profesor IA','Consell del Professor IA')}</h2><div class=card>${tip}<div class=mu style="margin-top:6px">${x('Reglas basadas en tus datos, sin conexión a un modelo de IA.','Regles basades en les teves dades, sense connexió a un model d’IA.')}</div></div>`,
@@ -363,6 +365,8 @@ function wBox(s){const W=wOf(s),m=s.wm||'def',pc=v=>(Math.round(v*10)/10).toStri
  <div class=mu>${x('Ahora cuentan','Ara compten')}: <b>${W.map(pc).join(' · ')}</b> ${m==='def'?x('(los generales de Perfil)','(els generals de Perfil)'):m==='eq'?x('(los tres trimestres valen lo mismo)','(els tres trimestres valen el mateix)'):''}</div>
  ${m==='cus'&&!okW(s.w)?`<div class=al>${x('Pesos personalizados no válidos: se usan los generales hasta que pulses Guardar con tres pesos que sumen 100%.','Pesos personalitzats no vàlids: es fan servir els generals fins que premis Desar amb tres pesos que sumin 100%.')}</div>`:''}
  ${m==='cus'?`<div class=row style="margin-top:8px">${[0,1,2].map(i=>`<div><span class=mu>${TL()[i]} %</span><input type=number min=0 max=100 step=any id=sw${i} value="${Math.round(W[i]*100)/100}"></div>`).join('')}<button class=pri onclick="saveSW(${s.id})">${x('Guardar','Desar')}</button></div>`:''}</div>`}
+const rmHint=s=>s.rm==='max'?x('Examen de recuperación o de mejora (también si ya has aprobado): te quedas con la más alta entre el examen y la nota anterior.','Examen de recuperació o de millora (també si ja has aprovat): et quedes amb la més alta entre l’examen i la nota anterior.'):s.rm==='exam'?x('Examen de recuperación solo si has suspendido el trimestre: la nota del examen pasa a ser la del trimestre, aunque sea más baja.','Examen de recuperació només si has suspès el trimestre: la nota de l’examen passa a ser la del trimestre, encara que sigui més baixa.'):x('Evaluación continua: si suspendes un trimestre y apruebas uno posterior, el suspendido pasa a 4,50.','Avaluació contínua: si suspens un trimestre i aproves un de posterior, el suspès passa a 4,50.');
+const effLbl=(e,s,t)=>e.st==='cont'?x('Evaluación continua','Avaluació contínua'):e.st==='exam'?x('Examen de recuperación','Examen de recuperació'):e.st==='max'?x('Examen de mejora: te quedas la más alta ('+f(num(s.rec[t]))+' > '+f(e.raw)+')','Examen de millora: et quedes la més alta ('+f(num(s.rec[t]))+' > '+f(e.raw)+')'):x('El examen ('+f(num(s.rec[t]))+') no mejora tu nota: se mantiene la anterior','L’examen ('+f(num(s.rec[t]))+') no millora la teva nota: es manté l’anterior');
 const subTabs=s=>'<div class=seg>'+[1,2,3].map(t=>`<button class="${S.tri==t?'on':''}" onclick="S.tri=${t};render()">${modeOf(s,t)==='dir'?'📌':'📋'} ${TL()[t-1]} ${x('trim.','trim.')}</button>`).join('')+'</div><div class=mu style="margin:-2px 0 8px">📋 '+x('detallado con %','detallat amb %')+' · 📌 '+x('nota final directa','nota final directa')+'</div>';
 function modeHint(s,t){const dv=num(s.dir[t]),n=s.ev.filter(q=>q.t==t).length;
  if(modeOf(s,t)==='det'&&dv!=null)return x(`Tienes una nota directa guardada (${f(dv)}) para este trimestre. No cuenta mientras uses el modo detallado.`,`Tens una nota directa desada (${f(dv)}) per a aquest trimestre. No compta mentre facis servir el mode detallat.`)+` <button class=lnk onclick="setTM(${s.id},'dir')">${x('Volver a la nota directa','Tornar a la nota directa')}</button>`;
@@ -374,14 +378,14 @@ function vSub(s){
  const evs=s.ev.filter(q=>q.t==t);
  return `<button class=gh onclick="S.sel=null;render()">← ${x('Volver','Tornar')}</button><h1>${esc(s.i)} ${esc(s.n)}</h1>
  ${subTabs(s)}<div class=card><b>${x('¿Cómo quieres poner la nota de este trimestre?','Com vols posar la nota d’aquest trimestre?')}</b><div class=seg><button class="${det?'on':''}" onclick="setTM(${s.id},'det')">📋 ${x('Detallado con %','Detallat amb %')}</button><button class="${!det?'on':''}" onclick="setTM(${s.id},'dir')">📌 ${x('Solo nota final','Només nota final')}</button></div><div class=mu style="margin-bottom:6px">${modeHint(s,t)}</div>
- <b>${x('Si suspendes un trimestre','Si suspens un trimestre')}</b><div class=seg><button class="${s.rm==='cont'?'on':''}" onclick="setK(${s.id},'rm','cont')">${x('Evaluación continua','Avaluació contínua')}</button><button class="${s.rm==='exam'?'on':''}" onclick="setK(${s.id},'rm','exam')">${x('Examen trimestral','Examen trimestral')}</button></div>
+ <b>${x('Recuperación de un trimestre','Recuperació d’un trimestre')}</b><div class=seg><button class="${s.rm==='cont'?'on':''}" onclick="setK(${s.id},'rm','cont')">${x('Continua','Contínua')}</button><button class="${s.rm==='exam'?'on':''}" onclick="setK(${s.id},'rm','exam')">${x('Nota del examen','Nota de l’examen')}</button><button class="${s.rm==='max'?'on':''}" onclick="setK(${s.id},'rm','max')">${x('La más alta','La més alta')}</button></div><div class=mu style="margin-bottom:6px">${rmHint(s)}</div>
  <div class=mu>${x('Nota final de la asignatura','Nota final de l’assignatura')}: <b>${f(fr&&fr.v)}</b> ${fr?(fr.prov?x('(provisional · sobre lo evaluado '+f(fr.norm)+')','(provisional · sobre l’avaluat '+f(fr.norm)+')'):x('(definitiva)','(definitiva)')):''}</div></div>
  ${wBox(s)}
- ${r&&bad(r)?`<div class=al>⚠️ <b>${x('Atención: trimestre suspendido','Atenció: trimestre suspès')}</b> (${f(r.prov?r.norm:r.v)}${r.prov?', '+x('provisional, sobre lo evaluado','provisional, sobre l’avaluat'):''})<br><span class=mu>${warn(s,t)}</span></div>`:''}
+ ${r&&(r.prov?r.norm<5:(e?e.v:r.v)<5)?`<div class=al>⚠️ <b>${x('Atención: trimestre suspendido','Atenció: trimestre suspès')}</b> (${f(r.prov?r.norm:r.v)}${r.prov?', '+x('provisional, sobre lo evaluado','provisional, sobre l’avaluat'):''})<br><span class=mu>${warn(s,t)}</span></div>`:''}
  <div class=card><div class=row><div><span class=mu>${x('Llevas en el trimestre','Portes al trimestre')}</span><div class=big>${f(r&&r.v)}</div><span class=mu>${r?(r.prov?x('Provisional: '+f(r.norm)+' sobre el '+f(r.sp,0)+'% evaluado','Provisional: '+f(r.norm)+' sobre el '+f(r.sp,0)+'% avaluat'):x('Definitiva','Definitiva')):''}</span></div>
- ${e&&e.st?`<div><span class=mu>${x('Nota efectiva','Nota efectiva')}</span><div class="big ${e.v<5?'ko':'ok'}">${f(e.v)}</div><span class=mu>${e.st==='cont'?x('Evaluación continua','Avaluació contínua'):x('Examen de recuperación','Examen de recuperació')}</span></div>`:''}</div>
+ ${e&&e.st?`<div><span class=mu>${x('Nota efectiva','Nota efectiva')}</span><div class="big ${e.v<5?'ko':'ok'}">${f(e.v)}</div><span class=mu>${effLbl(e,s,t)}</span></div>`:''}</div>
  ${!det?`<h2>${x('Nota final del trimestre','Nota final del trimestre')}</h2><input type=number step=.01 min=0 max=10 value="${s.dir[t]??''}" onchange="setD(${s.id},'dir',this.value)" placeholder="0–10">`:''}
- ${s.rm==='exam'&&r&&!r.prov&&r.v<5?`<h2>${x('Nota del examen de recuperación','Nota de l’examen de recuperació')}</h2><input type=number step=.01 min=0 max=10 value="${s.rec[t]??''}" onchange="setD(${s.id},'rec',this.value)" placeholder="0–10">`:''}</div>
+ ${r&&!r.prov&&(s.rm==='max'||(s.rm==='exam'&&r.v<5))?`<h2>${s.rm==='max'?x('Examen de recuperación o mejora (nota)','Examen de recuperació o millora (nota)'):x('Nota del examen de recuperación','Nota de l’examen de recuperació')}</h2><input type=number step=.01 min=0 max=10 value="${s.rec[t]??''}" onchange="setD(${s.id},'rec',this.value)" placeholder="0–10">`:''}</div>
  ${det?`<h2>${x('Evaluaciones','Avaluacions')}</h2><div class=card><div class=mu style="margin-bottom:6px">${x('Porcentaje repartido en este trimestre','Percentatge repartit en aquest trimestre')}: <b>${f(evs.reduce((a,q)=>a+ +q.p,0),0)}%</b> / 100%</div>${evs.length?`<table>${evTable(s,evs)}</table>`:`<span class=mu>${x('Sin evaluaciones en este trimestre.','Sense avaluacions en aquest trimestre.')}</span>`}</div>
  <h2>${x('Añadir evaluación','Afegir avaluació')}</h2><div class="card row"><input id=en maxlength=80 placeholder="${x('Nombre','Nom')}"><select id=ec><option>${x('Examen','Examen')}</option><option>${x('Trabajo','Treball')}</option><option>${x('Actividad','Activitat')}</option><option>${x('Proyecto','Projecte')}</option></select><input id=eg placeholder="${x('Nota','Nota')}"><input id=ep placeholder="%"><button class=pri onclick="addEv(${s.id})">＋</button></div>
  <div class=mu style="margin:6px">${x('Si dejas la nota vacía, la evaluación queda pendiente y no cuenta.','Si deixes la nota buida, l’avaluació queda pendent i no compta.')}</div>
