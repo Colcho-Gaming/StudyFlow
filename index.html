@@ -354,8 +354,9 @@ function vNotes(){
 const catOpts=sel=>[x('Examen','Examen'),x('Trabajo','Treball'),x('Actividad','Activitat'),x('Proyecto','Projecte')].map((c,i)=>`<option ${i===sel?'selected':''}>${c}</option>`).join('');
 function evTable(s,evs){const out=[],seen={};
  evs.forEach(q=>{if(q.grp){if(!seen[q.grp.id]){seen[q.grp.id]={g:q.grp,l:[]};out.push(seen[q.grp.id])}seen[q.grp.id].l.push(q)}else out.push({l:[q]})});
- const row=q=>`<tr><td>${esc(q.n)} <span class=mu>${esc(q.c)}</span></td><td><input type=number step=.01 min=0 max=10 style="width:72px" value="${q.g??''}" placeholder="—" onchange="setEvG(${s.id},${q.id},this.value)"></td><td>${f(+q.p)}%</td><td><button onclick="delEv(${s.id},${q.id})">🗑️</button></td></tr>`;
- return out.map(o=>o.g?`<tr><td colspan=4 style="text-align:left;background:var(--bg)"><b>${esc(o.g.n)}</b> <span class=mu>${o.g.tot}% · ${o.l.length} ${x('partes','parts')} · ${x('llevas','portes')} ${f(o.l.reduce((a,q)=>a+(num(q.g)||0)*q.p/100,0))} / ${f(o.g.tot/10)}</span> <button class=gh style="padding:3px 8px" onclick="delGrp(${s.id},${o.g.id})">🗑️ ${x('grupo','grup')}</button></td></tr>`+o.l.map(row).join(''):row(o.l[0])).join('')}
+ const row=q=>`<tr><td>${esc(q.n)} <span class=mu>${esc(q.c)}</span></td><td><input type=number step=.01 min=0 max=10 style="width:72px" value="${q.g??''}" placeholder="—" onchange="setEvG(${s.id},${q.id},this.value)"></td><td>${f(+q.p)}%</td><td><button title="${q.grp?x('Quitar esta parte: el % se reparte entre las demás','Treure aquesta part: el % es reparteix entre les altres'):''}" onclick="delEv(${s.id},${q.id})">🗑️</button></td></tr>`;
+ return out.map(o=>o.g?`<tr><td colspan=4 style="text-align:left;background:var(--bg)"><b>${esc(o.g.n)}</b> <span class=mu>${o.l.length} ${x('partes','parts')} · ${x('llevas','portes')} ${f(o.l.reduce((a,q)=>a+(num(q.g)||0)*q.p/100,0))} / ${f(o.g.tot/10)}</span>
+ <div class=row style="margin-top:6px;gap:6px"><label class=mu style="flex:0 0 auto">% ${x('total del grupo','total del grup')} <input type=number min=1 max=100 step=any style="width:72px;display:inline-block" value="${o.g.tot}" onchange="setGrpTot(${s.id},${o.g.id},this.value)"></label><button class=gh style="flex:0 0 auto;padding:5px 10px" onclick="addPart(${s.id},${o.g.id})">＋ ${x('parte','part')}</button><button class=gh style="flex:0 0 auto;padding:5px 10px" onclick="delGrp(${s.id},${o.g.id})">🗑️ ${x('grupo entero','grup sencer')}</button></div></td></tr>`+o.l.map(row).join(''):row(o.l[0])).join('')}
 function wBox(s){const W=wOf(s),m=s.wm||'def',pc=v=>(Math.round(v*10)/10).toString().replace('.',',')+'%';
  return `<div class=card style="margin-top:10px"><b>⚖️ ${x('Peso de cada trimestre en esta asignatura','Pes de cada trimestre en aquesta assignatura')}</b>
  <div class=seg><button class="${m==='def'?'on':''}" onclick="setWM(${s.id},'def')">${x('General','General')}</button><button class="${m==='eq'?'on':''}" onclick="setWM(${s.id},'eq')">${x('Iguales','Iguals')}</button><button class="${m==='cus'?'on':''}" onclick="setWM(${s.id},'cus')">${x('Personalizado','Personalitzat')}</button></div>
@@ -507,8 +508,16 @@ function addGrp(i){const s=gs(i),tot=num($('gp').value),k=Math.round(num($('gk')
  const grp={id:Math.random()*1e9|0,n:nm,tot},each=Math.round(tot/k*100)/100;let acc=0;
  for(let j=1;j<=k;j++){const p=j===k?Math.round((tot-acc)*100)/100:each;acc+=p;s.ev.push({id:Math.random()*1e9|0,n:nm+' '+j,c:$('gc').value,g:null,p,t:S.tri,grp})}
  render()}
+function grpParts(s,g){return s.ev.filter(q=>q.grp&&q.grp.id==g)}
+function rebal(s,g){const P=grpParts(s,g);if(!P.length)return;const tot=P[0].grp.tot,k=P.length,each=Math.round(tot/k*100)/100,nm=P[0].grp.n;let acc=0;
+ P.forEach((q,i)=>{q.p=i===k-1?Math.round((tot-acc)*100)/100:each;acc+=q.p;q.grp.tot=tot});
+ P.forEach((q,i)=>{if(q.n.startsWith(nm+' ')&&/^\d+$/.test(q.n.slice(nm.length+1)))q.n=nm+' '+(i+1)})}
+function addPart(i,g){const s=gs(i),P=grpParts(s,g);if(!P.length)return;if(P.length>=20)return toast(x('Máximo 20 partes por grupo','Màxim 20 parts per grup'));
+ const b=P[0];s.ev.push({id:Math.random()*1e9|0,n:b.grp.n+' '+(P.length+1),c:b.c,g:null,p:0,t:b.t,grp:{id:b.grp.id,n:b.grp.n,tot:b.grp.tot}});rebal(s,g);render()}
+function setGrpTot(i,g,v){const s=gs(i),n=num(v);if(n==null||n<=0||n>100)return toast(x('El % total debe estar entre 1 y 100','El % total ha d’estar entre 1 i 100'));
+ grpParts(s,g).forEach(q=>{q.grp.tot=n});rebal(s,g);render()}
 function delGrp(i,g){const s=gs(i);s.ev=s.ev.filter(q=>!(q.grp&&q.grp.id==g));render()}
-function delEv(i,e){const s=gs(i);s.ev=s.ev.filter(q=>q.id!=e);render()}
+function delEv(i,e){const s=gs(i),q=s.ev.find(z=>z.id==e);s.ev=s.ev.filter(z=>z.id!=e);if(q&&q.grp)rebal(s,q.grp.id);render()}
 function addSub(){const n=$('sn').value.trim();if(!n)return toast(x('Escribe un nombre','Escriu un nom'));S.subs.push(mk(n,$('si').value.trim()||'📘',$('sc').value,+$('sk').value));render()}
 function addCat(n){const c=[...CAT,...XCAT].find(q=>q[0]===n);if(!c)return;S.subs.push(mk(c[0],c[1],c[2],+$('sk').value));render()}
 function delSub(i){const q=gs(i);if(q&&q.tr&&S.tr)return toast(x('No se puede eliminar: desactiva el Treball de recerca en Perfil','No es pot eliminar: desactiva el Treball de recerca a Perfil'));if(S.cd!==i){S.cd=i;return toast(x('Pulsa otra vez 🗑️ para eliminarla con todas sus notas','Prem una altra vegada 🗑️ per eliminar-la amb totes les notes'))}S.cd=null;S.subs=S.subs.filter(s=>s.id!=i);S.sel=null;render()}
